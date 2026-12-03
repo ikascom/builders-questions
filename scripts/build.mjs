@@ -208,6 +208,7 @@ const ICON_SEARCH = '<svg aria-hidden="true" viewBox="0 0 16 16" width="18" heig
 const ICON_BUILDER = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>';
 const ICON_MOON = '<svg class="i-moon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z"/></svg>';
 const ICON_SUN = '<svg class="i-sun" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>';
+const ICON_ARROW_UP = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>';
 const ICON_ARROW = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z"/></svg>';
 
 function layout({ title, description, root, canonicalPath, body, assets, bodyClass = '', baseHref = '', extraHead = '' }) {
@@ -382,46 +383,46 @@ function renderQuestion(q, related, assets) {
   const a = `${root}assets/`;
   const body = `
 <main id="main" class="wrap wrap-thread">
-  <nav class="crumbs" aria-label="Gezinti"><a href="${root}">← Tüm sorular</a></nav>
+  <nav class="crumbs" aria-label="Gezinti">
+    <a href="${root}">← Tüm sorular</a>
+    ${q.topics.map((t) => `<a class="tag" href="${topicLink(root, t)}">${esc(t)}</a>`).join('')}
+  </nav>
 
-  <article class="chat">
-    <header class="chat-bar">
-      <img class="chat-bar-mark" src="${a}ikas-builders-mark.png" alt="" width="128" height="128">
-      <div class="chat-bar-title">
-        <span class="chat-bar-name">ikas Builders</span>
-        <span class="chat-bar-sub"><span class="dot" aria-hidden="true"></span>Yanıtlandı · #${q.number}</span>
-      </div>
-      ${q.topics.length ? `<div class="chat-bar-tags">${q.topics.map((t) => `<a class="tag" href="${topicLink(root, t)}">${esc(t)}</a>`).join('')}</div>` : ''}
-    </header>
-
-    <div class="chat-body">
-      <div class="msg msg-user">
+  <article class="conversation">
+    <div class="msg msg-user">
+      <p class="msg-head">
+        <span class="msg-name">Builder</span>
+        <time datetime="${q.createdAt}">${fmtDate(q.createdAt)}</time>
         <span class="avatar avatar-builder" aria-hidden="true">${ICON_BUILDER}</span>
-        <p class="msg-head"><span class="msg-name">Builder</span><time datetime="${q.createdAt}">${fmtDate(q.createdAt)}</time></p>
-        <div class="bubble">
-          <h1 class="msg-title">${titleHtml(q.rawTitle)}</h1>
-          ${q.bodyHtml ? `<div class="prose">${q.bodyHtml}</div>` : ''}
-        </div>
-      </div>
-
-      <div class="msg msg-ikas">
-        <img class="avatar avatar-ikas" src="${a}ikas-builders-mark.png" alt="" width="128" height="128">
-        <p class="msg-head"><span class="msg-name">ikas</span><time datetime="${q.answeredAt}">${fmtDate(q.answeredAt)}</time></p>
-        <div class="bubble">
-          <h2 class="visually-hidden">Yanıt</h2>
-          <div class="prose">${q.answerHtml}</div>
-        </div>
+      </p>
+      <div class="bubble">
+        <h1 class="msg-title">${titleHtml(q.rawTitle)}</h1>
+        ${q.bodyHtml ? `<div class="prose">${q.bodyHtml}</div>` : ''}
       </div>
     </div>
 
-    <footer class="chat-foot">
-      <a class="composer" href="${esc(q.url)}">
-        <span class="composer-text">Eklemek istediğiniz bir şey mi var? Tartışmaya GitHub'da yazın…</span>
-        <span class="composer-send">${ICON_GITHUB}<span>GitHub'da gör</span></span>
-      </a>
-    </footer>
+    <div class="msg msg-ikas">
+      <p class="msg-head">
+        <img class="avatar avatar-ikas" src="${a}ikas-builders-mark.png" alt="" width="128" height="128">
+        <span class="msg-name">ikas</span>
+        <time datetime="${q.answeredAt}">${fmtDate(q.answeredAt)}</time>
+      </p>
+      <h2 class="visually-hidden">Yanıt</h2>
+      <div class="prose">${q.answerHtml}</div>
+      <p class="msg-actions">
+        <a class="btn btn-ghost btn-xs" href="${esc(q.url)}">${ICON_GITHUB}<span>GitHub'da gör</span></a>
+        <span class="msg-ref">#${q.number}</span>
+      </p>
+    </div>
   </article>
 
+  <a class="prompt" href="${esc(q.url)}">
+    <span class="prompt-text">Bu soruya eklemek istediğiniz bir şey mi var? Tartışmaya GitHub'da yazın…</span>
+    <span class="prompt-bar">
+      <span class="prompt-hint">${ICON_GITHUB}<span>GitHub Discussions</span></span>
+      <span class="prompt-send" aria-hidden="true">${ICON_ARROW_UP}</span>
+    </span>
+  </a>
   <p class="after-chat">Farklı bir sorunuz mu var? <a href="${esc(NEW_QUESTION_URL)}">Yeni soru sorun ${ICON_ARROW}</a></p>
 
   ${related.length ? `<aside class="related" aria-labelledby="rel-h">
