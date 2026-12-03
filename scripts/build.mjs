@@ -327,7 +327,6 @@ function renderListPage({ questions, pageQuestions, page, totalPages, topics, as
   const body = `
 <main id="main" class="wrap">
   <section class="intro">
-    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>ikas Builders topluluğu</p>
     <h1>ikas geliştirici soruları</h1>
     <p>ikas Admin API, Studio, tema, uygulama ve webhook konularında sorulmuş ve yanıtlanmış sorular. Aradığınızı bulamazsanız <a href="${esc(NEW_QUESTION_URL)}">GitHub'da sorun</a>.</p>
   </section>
