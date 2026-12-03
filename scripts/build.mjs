@@ -11,7 +11,7 @@
 // Bayraklar:
 //   --offline          GitHub'a gitmeden .cache/discussions.json'dan üretir.
 
-import { mkdir, readFile, rm, writeFile, copyFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile, copyFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -199,14 +199,19 @@ function renderMarkdown(src) {
 // ---------------------------------------------------------------------------
 // Şablonlar
 
-const ICON_CHECK = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 1 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>';
+const PAGE_SIZE = 20;
+
+// src/assets (resmi ikas Builders logoları, Geist yazı tipi) olduğu gibi dist/assets'e kopyalanır.
+
 const ICON_GITHUB = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
 const ICON_SEARCH = '<svg aria-hidden="true" viewBox="0 0 16 16" width="18" height="18"><path fill="currentColor" d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>';
-const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2328'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23fff'%3E%3F%3C/text%3E%3C/svg%3E";
+const ICON_BUILDER = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>';
+const ICON_ARROW = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z"/></svg>';
 
-function layout({ title, description, root, canonicalPath, body, assets, bodyClass = '', baseHref = '' }) {
+function layout({ title, description, root, canonicalPath, body, assets, bodyClass = '', baseHref = '', extraHead = '' }) {
   const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
   const canonical = SITE_URL && canonicalPath != null ? SITE_URL + canonicalPath : '';
+  const a = `${root}assets/`;
   return `<!doctype html>
 <html lang="tr" class="no-js">
 <head>
@@ -216,27 +221,36 @@ ${baseHref ? `<base href="${esc(baseHref)}">\n` : ''}<title>${esc(fullTitle)}</t
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(SITE_NAME)}">
 <meta property="og:title" content="${esc(title || SITE_NAME)}">
 <meta property="og:description" content="${esc(description)}">
-${canonical ? `<meta property="og:url" content="${esc(canonical)}">\n` : ''}<link rel="icon" href="${FAVICON}">
-<link rel="stylesheet" href="${root}assets/style.css?v=${assets.css}">
-<script>document.documentElement.classList.replace('no-js','js')</script>
+${canonical ? `<meta property="og:url" content="${esc(canonical)}">\n` : ''}<link rel="icon" href="${root}favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="${a}ikas-builders-mark.png">
+<link rel="apple-touch-icon" href="${a}ikas-builders-mark.png">
+<link rel="preload" href="${a}fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${a}style.css?v=${assets.css}">
+${extraHead}<script>document.documentElement.classList.replace('no-js','js')</script>
 </head>
-<body${bodyClass ? ` class="${bodyClass}"` : ''}>
+<body${bodyClass ? ` class="${bodyClass}"` : ''} data-root="${root}">
 <a class="skip-link" href="#main">İçeriğe geç</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="${root || './'}"><span class="brand-mark" aria-hidden="true">?</span><span>ikas Builders <span class="brand-sub">Soru &amp; Yanıt</span></span></a>
+    <a class="brand" href="${root || './'}">
+      <picture>
+        <source srcset="${a}ikas-builders-logo-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="${a}ikas-builders-logo-light.png" alt="ikas Builders" width="1790" height="448">
+      </picture>
+      <span class="brand-sub">Soru &amp; Yanıt</span>
+    </a>
     <a class="btn btn-small" href="${esc(NEW_QUESTION_URL)}">Soru sor</a>
   </div>
 </header>
 ${body}
 <footer class="site-footer">
   <div class="wrap">
-    <p>Bu sayfalar <a href="${esc(REPO_URL)}/discussions">GitHub Discussions</a>'taki yanıtlanmış sorulardan otomatik üretilir. Yeni bir sorunuz varsa <a href="${esc(NEW_QUESTION_URL)}">Q&amp;A kategorisinde sorun</a>.</p>
+    <p>Bu sayfalar <a href="${esc(REPO_URL)}/discussions">GitHub Discussions</a>'taki yanıtlanmış sorulardan otomatik üretilir. Yeni bir sorunuz varsa <a href="${esc(NEW_QUESTION_URL)}">Q&amp;A kategorisinde sorun</a>. Dokümantasyon: <a href="https://builders.ikas.com/">builders.ikas.com</a></p>
   </div>
 </footer>
 </body>
@@ -248,25 +262,62 @@ function topicLink(root, topic) {
   return `${root}?konu=${encodeURIComponent(topic)}`;
 }
 
-function renderHome(questions, topics, assets) {
-  const searchData = questions.map((q) => ({
-    n: q.number,
-    t: fold(q.title),
-    b: fold(`${q.bodyText} ${q.answerText}`),
-    l: q.topics,
-  }));
-  const json = JSON.stringify(searchData).replace(/</g, '\\u003c');
+function pagePath(n) {
+  return n <= 1 ? '' : `sayfa/${n}/`;
+}
 
-  const items = questions.map((q) => `
-      <li class="q-item" data-n="${q.number}">
-        <h2 class="q-title"><a href="${q.path}">${titleHtml(q.rawTitle)}</a></h2>
+// Sayfa numaraları: 1 … 4 5 [6] 7 8 … 20
+// src/app.js içindeki pageNumbers() ile aynı mantık.
+function pageNumbers(current, total) {
+  const set = new Set([1, total, current - 1, current, current + 1]);
+  if (current <= 3) [2, 3, 4].forEach((n) => set.add(n));
+  if (current >= total - 2) [total - 1, total - 2, total - 3].forEach((n) => set.add(n));
+  const nums = [...set].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const out = [];
+  nums.forEach((n, i) => {
+    if (i && n - nums[i - 1] > 1) out.push(null);
+    out.push(n);
+  });
+  return out;
+}
+
+function renderPager(current, total, root) {
+  if (total <= 1) return '';
+  const href = (n) => (n <= 1 ? root || './' : `${root}${pagePath(n)}`);
+  const prev = current > 1
+    ? `<a class="pager-step" href="${href(current - 1)}" rel="prev" aria-label="Önceki sayfa">← <span class="pager-label">Önceki</span></a>`
+    : '<span class="pager-step" aria-disabled="true">← <span class="pager-label">Önceki</span></span>';
+  const next = current < total
+    ? `<a class="pager-step" href="${href(current + 1)}" rel="next" aria-label="Sonraki sayfa"><span class="pager-label">Sonraki</span> →</a>`
+    : '<span class="pager-step" aria-disabled="true"><span class="pager-label">Sonraki</span> →</span>';
+  const nums = pageNumbers(current, total)
+    .map((n) => (n === null
+      ? '<span class="pager-gap" aria-hidden="true">…</span>'
+      : n === current
+        ? `<a class="pager-num" href="${href(n)}" aria-current="page">${n}</a>`
+        : `<a class="pager-num" href="${href(n)}" aria-label="Sayfa ${n}">${n}</a>`))
+    .join('');
+  return `<nav class="pager" aria-label="Sayfalar">${prev}<span class="pager-nums">${nums}</span>${next}</nav>`;
+}
+
+function renderItem(q, root) {
+  return `
+      <li class="q-item">
+        <h2 class="q-title"><a href="${root}${q.path}">${titleHtml(q.rawTitle)}</a></h2>
         ${q.excerpt ? `<p class="q-excerpt">${esc(q.excerpt)}</p>` : ''}
         <p class="q-meta">${q.topics.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}<time datetime="${q.createdAt}">${fmtDate(q.createdAt)}</time></p>
-      </li>`).join('');
+      </li>`;
+}
 
+function renderListPage({ questions, pageQuestions, page, totalPages, topics, assets }) {
+  const root = page <= 1 ? '' : '../../';
   const chips = [`<button type="button" class="chip" data-topic="" aria-pressed="true">Tümü <span class="chip-count">${questions.length}</span></button>`]
     .concat(topics.map((t) => `<button type="button" class="chip" data-topic="${esc(t.name)}" aria-pressed="false"${t.description ? ` title="${esc(t.description)}"` : ''}>${esc(t.name)} <span class="chip-count">${t.count}</span></button>`))
     .join('\n        ');
+
+  const status = totalPages > 1
+    ? `${questions.length} soru · Sayfa ${page} / ${totalPages}`
+    : `${questions.length} soru`;
 
   const body = `
 <main id="main" class="wrap">
@@ -276,8 +327,8 @@ function renderHome(questions, topics, assets) {
   </section>
 
   <div class="finder needs-js">
-    <form class="search" role="search" action="./" method="get">
-      <label for="q" class="visually-hidden">Sorularda ara</label>
+    <form class="search" role="search" action="${root || './'}" method="get">
+      <label for="q" class="visually-hidden">Tüm sorularda ara</label>
       <span class="search-icon">${ICON_SEARCH}</span>
       <input id="q" name="q" type="search" placeholder="Ara: webhook, OAuth, createBlog…" autocomplete="off" spellcheck="false" enterkeyhint="search">
       <kbd class="search-kbd" aria-hidden="true">/</kbd>
@@ -287,59 +338,86 @@ function renderHome(questions, topics, assets) {
     </div>
   </div>
 
-  <p id="status" class="status" role="status" aria-live="polite">${questions.length} soru</p>
+  <p id="status" class="status" role="status" aria-live="polite" data-default="${esc(status)}">${esc(status)}</p>
 
-  <ol id="list" class="q-list" role="list">${items}
-  </ol>
+  <div id="browse">
+    <ol class="q-list" role="list">${pageQuestions.map((q) => renderItem(q, root)).join('')}
+    </ol>
+    ${renderPager(page, totalPages, root)}
+  </div>
 
-  <div id="empty" class="empty" hidden>
-    <p><strong>Sonuç bulunamadı.</strong> Farklı bir kelime deneyin ya da sorunuzu toplulukla paylaşın.</p>
-    <a id="empty-ask" class="btn" href="${esc(NEW_QUESTION_URL)}">${ICON_GITHUB} GitHub'da soru sor</a>
+  <div id="results" hidden>
+    <ol id="result-list" class="q-list" role="list"></ol>
+    <nav id="result-pager" class="pager" aria-label="Sonuç sayfaları" hidden></nav>
+    <div id="empty" class="empty" hidden>
+      <p><strong>Sonuç bulunamadı.</strong> Farklı bir kelime deneyin ya da sorunuzu toplulukla paylaşın.</p>
+      <a id="empty-ask" class="btn" href="${esc(NEW_QUESTION_URL)}">${ICON_GITHUB} GitHub'da soru sor</a>
+    </div>
   </div>
 </main>
-<script type="application/json" id="search-data">${json}</script>
-<script src="assets/app.js?v=${assets.js}" defer></script>`;
+<script src="${root}assets/app.js?v=${assets.js}" data-index="${root}search-index.json?v=${assets.index}" defer></script>`;
 
   return layout({
-    title: '',
+    title: page > 1 ? `Sayfa ${page}` : '',
     description: 'ikas geliştiricileri ve partnerleri için yanıtlanmış sorular: Admin API, Studio, tema yayınlama, uygulama, OAuth ve webhook.',
-    root: '',
-    canonicalPath: '',
+    root,
+    canonicalPath: pagePath(page),
     body,
     assets,
     bodyClass: 'page-home',
+    extraHead: [
+      page > 1 ? `<link rel="prev" href="${root}${pagePath(page - 1) || ''}">\n` : '',
+      page < totalPages ? `<link rel="next" href="${root}${pagePath(page + 1)}">\n` : '',
+    ].join(''),
   });
 }
 
 function renderQuestion(q, related, assets) {
   const root = '../../';
-  const askUrl = NEW_QUESTION_URL;
+  const a = `${root}assets/`;
   const body = `
-<main id="main" class="wrap">
+<main id="main" class="wrap wrap-thread">
   <nav class="crumbs" aria-label="Gezinti"><a href="${root}">← Tüm sorular</a></nav>
-  <article class="question">
-    <header class="q-head">
-      ${q.topics.length ? `<p class="q-topics">${q.topics.map((t) => `<a class="tag" href="${topicLink(root, t)}">${esc(t)}</a>`).join('')}</p>` : ''}
-      <h1>${titleHtml(q.rawTitle)}</h1>
-      <p class="q-meta"><time datetime="${q.createdAt}">${fmtDate(q.createdAt)}</time> tarihinde soruldu</p>
+
+  <article class="chat">
+    <header class="chat-bar">
+      <img class="chat-bar-mark" src="${a}ikas-builders-mark.png" alt="" width="128" height="128">
+      <div class="chat-bar-title">
+        <span class="chat-bar-name">ikas Builders</span>
+        <span class="chat-bar-sub"><span class="dot" aria-hidden="true"></span>Yanıtlandı · #${q.number}</span>
+      </div>
+      ${q.topics.length ? `<div class="chat-bar-tags">${q.topics.map((t) => `<a class="tag" href="${topicLink(root, t)}">${esc(t)}</a>`).join('')}</div>` : ''}
     </header>
 
-    ${q.bodyHtml ? `<section class="context" aria-labelledby="ctx-h">
-      <h2 id="ctx-h" class="section-label">Soru</h2>
-      <div class="prose">${q.bodyHtml}</div>
-    </section>` : ''}
+    <div class="chat-body">
+      <div class="msg msg-user">
+        <span class="avatar avatar-builder" aria-hidden="true">${ICON_BUILDER}</span>
+        <p class="msg-head"><span class="msg-name">Builder</span><time datetime="${q.createdAt}">${fmtDate(q.createdAt)}</time></p>
+        <div class="bubble">
+          <h1 class="msg-title">${titleHtml(q.rawTitle)}</h1>
+          ${q.bodyHtml ? `<div class="prose">${q.bodyHtml}</div>` : ''}
+        </div>
+      </div>
 
-    <section class="answer" aria-labelledby="ans-h">
-      <h2 id="ans-h" class="section-label answer-label">${ICON_CHECK} Kabul edilen yanıt</h2>
-      <div class="prose">${q.answerHtml}</div>
-    </section>
-
-    <div class="actions">
-      <a class="btn" href="${esc(q.url)}">${ICON_GITHUB} GitHub'da gör</a>
-      <a class="btn btn-ghost" href="${esc(askUrl)}">Yeni soru sor</a>
+      <div class="msg msg-ikas">
+        <img class="avatar avatar-ikas" src="${a}ikas-builders-mark.png" alt="" width="128" height="128">
+        <p class="msg-head"><span class="msg-name">ikas</span><time datetime="${q.answeredAt}">${fmtDate(q.answeredAt)}</time></p>
+        <div class="bubble">
+          <h2 class="visually-hidden">Yanıt</h2>
+          <div class="prose">${q.answerHtml}</div>
+        </div>
+      </div>
     </div>
-    <p class="hint">Yanıt eksik ya da güncel değil mi? <a href="${esc(q.url)}">GitHub'daki tartışmaya</a> yorum yazın.</p>
+
+    <footer class="chat-foot">
+      <a class="composer" href="${esc(q.url)}">
+        <span class="composer-text">Eklemek istediğiniz bir şey mi var? Tartışmaya GitHub'da yazın…</span>
+        <span class="composer-send">${ICON_GITHUB}<span>GitHub'da gör</span></span>
+      </a>
+    </footer>
   </article>
+
+  <p class="after-chat">Farklı bir sorunuz mu var? <a href="${esc(NEW_QUESTION_URL)}">Yeni soru sorun ${ICON_ARROW}</a></p>
 
   ${related.length ? `<aside class="related" aria-labelledby="rel-h">
     <h2 id="rel-h">Aynı konudaki sorular</h2>
@@ -387,13 +465,27 @@ function render404(assets) {
   return layout({ title: 'Sayfa bulunamadı', description: 'Sayfa bulunamadı.', root: '', canonicalPath: null, body, assets, baseHref: base });
 }
 
-function renderSitemap(questions) {
-  const urls = [''].concat(questions.map((q) => q.path));
+function renderSitemap(paths) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${esc(SITE_URL + u)}</loc></url>`).join('\n')}
+${paths.map((u) => `  <url><loc>${esc(SITE_URL + u)}</loc></url>`).join('\n')}
 </urlset>
 `;
+}
+
+// İstemci tarafı arama dizini: tüm sorular, sayfalamadan bağımsız.
+function buildSearchIndex(questions) {
+  return questions.map((q) => ({
+    n: q.number,
+    p: q.path,
+    h: titleHtml(q.rawTitle),
+    e: q.excerpt,
+    l: q.topics,
+    d: q.createdAt,
+    dt: fmtDate(q.createdAt),
+    t: fold(q.title),
+    b: fold(`${q.bodyText} ${q.answerText}`),
+  }));
 }
 
 // ---------------------------------------------------------------------------
@@ -416,13 +508,15 @@ async function main() {
       const answerHtml = renderMarkdown(d.answer.body);
       const bodyText = stripHtml(bodyHtml);
       const answerText = stripHtml(answerHtml);
-      const slug = slugify(d.title.replace(/`/g, ''));
+      const title = d.title.replace(/`/g, '').trim();
+      const slug = slugify(title);
       return {
         number: d.number,
         rawTitle: d.title.trim(),
-        title: d.title.replace(/`/g, '').trim(),
+        title,
         url: d.url,
         createdAt: d.createdAt,
+        answeredAt: d.answer.createdAt,
         topics: d.labels.nodes.map((l) => l.name).filter((n) => !DEFAULT_LABELS.has(n)),
         bodyHtml,
         answerHtml,
@@ -432,7 +526,7 @@ async function main() {
         path: `q/${d.number}${slug ? `-${slug}` : ''}/`,
       };
     })
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.number - a.number);
 
   // Konular: repo etiket sırası korunur, "Diğer" sona alınır.
   const counts = new Map();
@@ -449,14 +543,27 @@ async function main() {
 
   const css = await readFile(path.join(ROOT, 'src', 'style.css'), 'utf8');
   const js = await readFile(path.join(ROOT, 'src', 'app.js'), 'utf8');
-  const assets = { css: hashOf(css), js: hashOf(js) };
+  const index = JSON.stringify(buildSearchIndex(questions));
+  const assets = { css: hashOf(css), js: hashOf(js), index: hashOf(index) };
 
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
   await write('.nojekyll', '');
   await write('assets/style.css', css);
   await write('assets/app.js', js);
-  await write('index.html', renderHome(questions, topics, assets));
+  await write('search-index.json', index);
+  await cp(path.join(ROOT, 'src', 'assets'), path.join(DIST, 'assets'), { recursive: true });
+  await copyFile(path.join(ROOT, 'src', 'assets', 'favicon.ico'), path.join(DIST, 'favicon.ico'));
+
+  const totalPages = Math.max(1, Math.ceil(questions.length / PAGE_SIZE));
+  const listPaths = [];
+  for (let page = 1; page <= totalPages; page++) {
+    const pageQuestions = questions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    await write(`${pagePath(page)}index.html`, renderListPage({ questions, pageQuestions, page, totalPages, topics, assets }));
+    listPaths.push(pagePath(page));
+  }
+  // sayfa/1/ -> ana sayfa
+  await write('sayfa/1/index.html', renderRedirect('../../'));
   await write('404.html', render404(assets));
 
   for (const q of questions) {
@@ -471,12 +578,12 @@ async function main() {
   }
 
   if (SITE_URL) {
-    await write('sitemap.xml', renderSitemap(questions));
+    await write('sitemap.xml', renderSitemap(listPaths.concat(questions.map((q) => q.path))));
     await write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
   }
 
   const skipped = data.discussions.length - questions.length;
-  console.log(`${questions.length} soru yazıldı (${skipped} tartışma atlandı: Q&A değil ya da kabul edilmiş yanıtı yok) -> ${path.relative(ROOT, DIST)}/`);
+  console.log(`${questions.length} soru, ${totalPages} liste sayfası yazıldı (${skipped} tartışma atlandı: Q&A değil ya da kabul edilmiş yanıtı yok) -> ${path.relative(ROOT, DIST)}/`);
 }
 
 main().catch((err) => {
