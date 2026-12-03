@@ -1,4 +1,4 @@
-// Tüm sayfalar: açık/koyu tema düğmesi ve kod bloklarındaki "Kopyala" düğmesi.
+// Tüm sayfalar: açık/koyu tema düğmesi, kod bloklarındaki "Kopyala" düğmesi ve ana sayfadaki konu dökümü.
 (function () {
   'use strict';
 
@@ -66,4 +66,49 @@
       if (label) label.textContent = 'Kopyalanamadı';
     });
   });
+
+  // --- Ana sayfa: konulara göre döküm ---------------------------------------
+  // Fareyle üzerine gelince kısa gecikmeyle açılır; tıklama/dokunma açık tutar ya da kapatır.
+  // Esc, dışarı tıklama ve odağın dışarı çıkması kapatır.
+  var wrap = document.querySelector('.count-wrap');
+  var countBtn = wrap && wrap.querySelector('.count');
+  if (countBtn) {
+    var pinned = false;
+    var openTimer;
+    var closeTimer;
+    var setOpen = function (open) {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      if (!open) pinned = false;
+      wrap.classList.toggle('is-open', open);
+      countBtn.setAttribute('aria-expanded', String(open));
+    };
+    countBtn.addEventListener('click', function () {
+      if (pinned) { setOpen(false); return; }
+      pinned = true;
+      setOpen(true);
+    });
+    wrap.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(closeTimer);
+      openTimer = setTimeout(function () { setOpen(true); }, 120);
+    });
+    wrap.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse' || pinned) return;
+      clearTimeout(openTimer);
+      closeTimer = setTimeout(function () { setOpen(false); }, 220);
+    });
+    wrap.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !wrap.classList.contains('is-open')) return;
+      var inside = wrap.contains(document.activeElement);
+      setOpen(false);
+      if (inside) countBtn.focus();
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (!wrap.contains(e.target)) setOpen(false);
+    });
+  }
 })();

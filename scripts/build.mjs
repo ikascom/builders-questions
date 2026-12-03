@@ -223,6 +223,7 @@ const ICON_MOON = '<svg class="i-moon" aria-hidden="true" viewBox="0 0 24 24" wi
 const ICON_SUN = '<svg class="i-sun" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>';
 const ICON_COPY = '<svg class="i-copy" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75c0-.69-.56-1.25-1.25-1.25h-5.5c-.69 0-1.25.56-1.25 1.25v5.5c0 .69.56 1.25 1.25 1.25H5.5"/></svg>';
 const ICON_CHECK = '<svg class="i-check" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>';
+const ICON_CARET = '<svg class="count-caret needs-js" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>';
 const ICON_ARROW_UP = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>';
 const ICON_ARROW = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z"/></svg>';
 
@@ -342,6 +343,25 @@ function renderFeatured(featured, root) {
 `;
 }
 
+// Ana sayfadaki soru sayısı: çerçeveli sayı + altında konu dağılımı çubuğu; tıklayınca konulara göre döküm açılır.
+// Renkler büyüklük sırasına göre verilir (en büyük konu lime); tanımları style.css'teki --t1…--t9.
+function renderCount(n, topics, root) {
+  const ranked = topics
+    .map((t, i) => ({ ...t, i }))
+    .filter((t) => t.count > 0)
+    .sort((a, b) => b.count - a.count || a.i - b.i);
+  const max = ranked.length ? ranked[0].count : 1;
+  const color = (r) => `--c:var(--t${Math.min(r + 1, 9)})`;
+  return `<span class="count-wrap">
+      <button type="button" class="count" aria-expanded="false" aria-controls="topic-pop" aria-label="${n} soru. Konulara göre dağılımı göster"><span class="count-num">${n}</span>${ICON_CARET}</button>
+      <span class="count-bar" aria-hidden="true">${ranked.map((t, r) => `<i style="flex-grow:${t.count};${color(r)}"></i>`).join('')}</span>
+      <span id="topic-pop" class="topic-pop needs-js" role="group" aria-labelledby="topic-pop-title">
+        <span class="topic-pop-head" id="topic-pop-title">Konulara göre <span aria-hidden="true">·</span> ${n} soru</span>
+        ${ranked.map((t, r) => `<a class="tp-row" href="${topicLink(root, t.name)}" style="${color(r)}"><span class="tp-dot" aria-hidden="true"></span><span class="tp-name">${esc(t.name)}</span><span class="tp-bar" aria-hidden="true"><span style="width:${Math.max(3, Math.round((t.count / max) * 100))}%"></span></span><span class="tp-num">${t.count}</span></a>`).join('\n        ')}
+      </span>
+    </span>`;
+}
+
 function renderListPage({ questions, pageQuestions, page, totalPages, topics, featured = [], assets }) {
   const root = page <= 1 ? '' : '../../';
   const chips = [`<button type="button" class="chip" data-topic="" aria-pressed="true">Tümü <span class="chip-count">${questions.length}</span></button>`]
@@ -356,8 +376,8 @@ function renderListPage({ questions, pageQuestions, page, totalPages, topics, fe
 <main id="main" class="wrap">
   <section class="intro">
     <h1>ikas Builders soruları</h1>
-    <p class="intro-lead">Builders topluluğunda yanıtlanmış <span class="count">${questions.length}</span> soruyu inceleyin.</p>
-    <p class="intro-sub">Aradığınızı bulamazsanız <a href="${esc(NEW_QUESTION_URL)}">GitHub'da sorun</a>.</p>
+    <p class="intro-lead">Builders topluluğunda yanıtlanmış ${renderCount(questions.length, topics, root)} soruyu inceleyin.</p>
+    <p class="intro-sub"><span class="needs-js">Sayıya tıklayıp konulara göre dağılımı görebilirsiniz. </span>Aradığınızı bulamazsanız <a href="${esc(NEW_QUESTION_URL)}">GitHub'da sorun</a>.</p>
   </section>
 
   <div class="finder needs-js">

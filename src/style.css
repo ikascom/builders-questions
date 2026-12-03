@@ -58,9 +58,13 @@
   --ink-hover: #2e2e33;
   --lime: #deff36;
   --lime-text: #18181b;
-  --count-bar-height: 0.3em;
-  --count-bar-bottom: 0.02em;
-  --count-bar-glow: none;
+  --count-bg: color-mix(in srgb, var(--lime) 12%, var(--panel));
+  --count-border: rgb(110 135 0 / 0.32);
+  --count-border-hover: rgb(110 135 0 / 0.6);
+  --count-caret: #5f7400;
+  --pop-shadow: 0 1px 2px rgb(24 24 27 / 0.05), 0 12px 32px -8px rgb(24 24 27 / 0.16);
+  /* Konu renkleri: en büyük konu lime, sonra çivit tonları, sonra nötrler */
+  --t1: #b5dc00; --t2: #6c60f6; --t3: #958cf8; --t4: #bdb7fb; --t5: #52525b; --t6: #71717a; --t7: #a1a1aa; --t8: #c4c4cc; --t9: #dcdce0;
   --code-bg: rgb(24 24 27 / 0.035);
   --code-border: rgb(24 24 27 / 0.08);
   --code-text: #27272a;
@@ -117,9 +121,12 @@
     --border-strong: #2e2e35;
     --text: #ededf0;
     --text-2: #c9c9d0;
-    --count-bar-height: 0.075em;
-    --count-bar-bottom: -0.1em;
-    --count-bar-glow: 0 0 0.5em rgb(222 255 54 / 0.55), 0 0 0.15em rgb(222 255 54 / 0.8);
+    --count-bg: rgb(222 255 54 / 0.06);
+    --count-border: rgb(222 255 54 / 0.3);
+    --count-border-hover: rgb(222 255 54 / 0.55);
+    --count-caret: var(--lime);
+    --pop-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    --t1: #deff36; --t2: #7d72f8; --t3: #a29bfa; --t4: #c6c1fc; --t5: #d4d4d8; --t6: #a1a1aa; --t7: #7c7c86; --t8: #5c5c66; --t9: #45454d;
     --muted: #8b8b95;
     --faint: #5d5d66;
     --link: #8cb4ff;
@@ -169,9 +176,12 @@
   --border-strong: #2e2e35;
   --text: #ededf0;
   --text-2: #c9c9d0;
-  --count-bar-height: 0.075em;
-  --count-bar-bottom: -0.1em;
-  --count-bar-glow: 0 0 0.5em rgb(222 255 54 / 0.55), 0 0 0.15em rgb(222 255 54 / 0.8);
+  --count-bg: rgb(222 255 54 / 0.06);
+  --count-border: rgb(222 255 54 / 0.3);
+  --count-border-hover: rgb(222 255 54 / 0.55);
+  --count-caret: var(--lime);
+  --pop-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --t1: #deff36; --t2: #7d72f8; --t3: #a29bfa; --t4: #c6c1fc; --t5: #d4d4d8; --t6: #a1a1aa; --t7: #7c7c86; --t8: #5c5c66; --t9: #45454d;
   --muted: #8b8b95;
   --faint: #5d5d66;
   --link: #8cb4ff;
@@ -441,32 +451,133 @@ a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
   margin-top: 0.375rem;
   font-size: 0.9375rem;
 }
-.count {
+/* Soru sayısı: çerçeveli sayı + ok, altında ince konu dağılımı çubuğu */
+.count-wrap {
   position: relative;
-  isolation: isolate;
-  display: inline-block;
-  margin: 0 0.0625em;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  margin: 0 0.125em;
+  vertical-align: baseline;
+}
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125em;
+  margin: 0;
+  padding: 0.1em 0.3em 0.1em 0.4em;
+  border: 1px solid var(--count-border);
+  border-radius: var(--r);
+  background: var(--count-bg);
+  box-shadow: var(--btn-shadow);
   color: var(--text);
-  font-size: 1.5em;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.no-js .count { cursor: default; padding-right: 0.4em; }
+.count-num {
+  font-size: 1.3em;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  vertical-align: -0.04em;
-  white-space: nowrap;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
 }
-/* Açık temada rakamın altında fosforlu kalem gibi lime şerit, koyu temada ince ışıklı çizgi. */
-.count::after {
-  content: "";
+.count-caret {
+  width: 0.85em;
+  height: 0.85em;
+  color: var(--count-caret);
+}
+.count:hover,
+.count[aria-expanded="true"] { border-color: var(--count-border-hover); }
+.count:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.count[aria-expanded="true"] .count-caret { transform: rotate(180deg); }
+
+.count-bar {
+  display: flex;
+  gap: 1px;
+  height: 3px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.count-bar i { flex-basis: 0; min-width: 3px; border-radius: 1px; background: var(--c); opacity: 0.85; }
+.count-wrap:hover .count-bar i,
+.count-wrap.is-open .count-bar i { opacity: 1; }
+
+/* Konulara göre döküm */
+.topic-pop {
   position: absolute;
-  z-index: -1;
-  left: -0.08em;
-  right: -0.02em;
-  bottom: var(--count-bar-bottom);
-  height: var(--count-bar-height);
-  border-radius: 0.06em;
-  background: var(--lime);
-  box-shadow: var(--count-bar-glow);
+  z-index: 30;
+  top: calc(100% + 0.5rem);
+  left: -0.5rem;
+  display: grid;
+  gap: 1px;
+  width: 20rem;
+  padding: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--pop-shadow);
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-align: left;
+  text-wrap: wrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: 1.5rem 0;
+}
+.topic-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -0.75rem; height: 0.75rem; }
+.count-wrap.is-open .topic-pop { opacity: 1; visibility: visible; transform: none; }
+.topic-pop-head { padding: 0.375rem 0.5rem 0.4375rem; color: var(--muted); font-size: 0.75rem; font-weight: 500; }
+.tp-row {
+  display: grid;
+  grid-template-columns: 0.5rem minmax(0, 1fr) 4.5rem 1.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--r-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.tp-row:hover { background: var(--subtle); color: var(--text); }
+.tp-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; color: var(--text); }
+.tp-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--c); }
+.tp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-bar { height: 4px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+.tp-row:hover .tp-bar { background: var(--border); }
+.tp-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--c); }
+.tp-num { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .count, .count-bar i { transition: border-color 0.15s, opacity 0.15s; }
+  .count-caret { transition: transform 0.18s ease; }
+  .topic-pop { transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s 0.14s; }
+  .count-wrap.is-open .topic-pop { transition: opacity 0.14s ease, transform 0.14s ease; }
+}
+
+/* Telefonda döküm alttan açılan tam genişlikte bir kart olur */
+@media (max-width: 640px) {
+  .topic-pop {
+    position: fixed;
+    top: auto;
+    right: 0.75rem;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    left: 0.75rem;
+    width: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    transform: translateY(0.75rem);
+    transform-origin: 50% 100%;
+  }
+  .topic-pop::before { display: none; }
+  .tp-row { grid-template-columns: 0.5rem minmax(0, 1fr) 5.5rem 2rem; padding: 0.625rem 0.5rem; }
 }
 
 .finder {
