@@ -83,6 +83,10 @@
       wrap.classList.toggle('is-open', open);
       countBtn.setAttribute('aria-expanded', String(open));
     };
+    // Fareyle/dokunarak tıklanınca odak halkası gösterilmesin; klavye kullanılınca geri gelsin.
+    countBtn.addEventListener('pointerdown', function () { countBtn.classList.add('is-pointer'); });
+    countBtn.addEventListener('keydown', function () { countBtn.classList.remove('is-pointer'); });
+    countBtn.addEventListener('blur', function () { countBtn.classList.remove('is-pointer'); });
     countBtn.addEventListener('click', function () {
       if (pinned) { setOpen(false); return; }
       pinned = true;

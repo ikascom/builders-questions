@@ -344,20 +344,23 @@ function renderFeatured(featured, root) {
 }
 
 // Ana sayfadaki soru sayısı: çerçeveli sayı + altında konu dağılımı çubuğu; tıklayınca konulara göre döküm açılır.
-// Renkler büyüklük sırasına göre verilir (en büyük konu lime); tanımları style.css'teki --t1…--t9.
 function renderCount(n, topics, root) {
   const ranked = topics
     .map((t, i) => ({ ...t, i }))
     .filter((t) => t.count > 0)
     .sort((a, b) => b.count - a.count || a.i - b.i);
   const max = ranked.length ? ranked[0].count : 1;
-  const color = (r) => `--c:var(--t${Math.min(r + 1, 9)})`;
+  // Çubuk tek renkli bir doku: en büyük konu lime, diğerleri giderek silikleşen nötr ton.
+  const opacity = (r) => (0.42 - (0.28 * (r - 1)) / Math.max(1, ranked.length - 2)).toFixed(2);
+  const segment = (t, r) => (r === 0
+    ? `<i class="lead" style="flex-grow:${t.count}"></i>`
+    : `<i style="flex-grow:${t.count};--o:${opacity(r)}"></i>`);
   return `<span class="count-wrap">
       <button type="button" class="count" aria-expanded="false" aria-controls="topic-pop" aria-label="${n} soru. Konulara göre dağılımı göster"><span class="count-num">${n}</span>${ICON_CARET}</button>
-      <span class="count-bar" aria-hidden="true">${ranked.map((t, r) => `<i style="flex-grow:${t.count};${color(r)}"></i>`).join('')}</span>
+      <span class="count-bar" aria-hidden="true">${ranked.map(segment).join('')}</span>
       <span id="topic-pop" class="topic-pop needs-js" role="group" aria-labelledby="topic-pop-title">
         <span class="topic-pop-head" id="topic-pop-title">Konulara göre <span aria-hidden="true">·</span> ${n} soru</span>
-        ${ranked.map((t, r) => `<a class="tp-row" href="${topicLink(root, t.name)}" style="${color(r)}"><span class="tp-dot" aria-hidden="true"></span><span class="tp-name">${esc(t.name)}</span><span class="tp-bar" aria-hidden="true"><span style="width:${Math.max(3, Math.round((t.count / max) * 100))}%"></span></span><span class="tp-num">${t.count}</span></a>`).join('\n        ')}
+        ${ranked.map((t) => `<a class="tp-row" href="${topicLink(root, t.name)}"><span class="tp-name">${esc(t.name)}</span><span class="tp-bar" aria-hidden="true"><span style="width:${Math.max(3, Math.round((t.count / max) * 100))}%"></span></span><span class="tp-num">${t.count}</span></a>`).join('\n        ')}
       </span>
     </span>`;
 }
