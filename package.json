@@ -1,0 +1,17 @@
+{
+  "name": "builders-questions",
+  "private": true,
+  "description": "ikas Builders soru-cevap arşivi: GitHub Discussions'tan statik site üretir.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:offline": "node scripts/build.mjs --offline",
+    "serve": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "marked": "18.2.1"
+  }
+}
