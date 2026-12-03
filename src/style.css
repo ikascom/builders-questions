@@ -301,7 +301,7 @@ a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
   height: 2.25rem;
   padding: 0;
   border: 1px solid var(--border-strong);
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   background: var(--panel);
   box-shadow: var(--btn-shadow);
   color: var(--muted);
@@ -325,7 +325,7 @@ a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
   gap: 0.5rem;
   padding: 0.625rem 1rem;
   border: 1px solid var(--primary-border);
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: linear-gradient(180deg, var(--primary-top), var(--primary-bottom));
   color: var(--primary-text);
   box-shadow: var(--primary-shadow);
@@ -349,7 +349,7 @@ a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
   box-shadow: var(--primary-shadow-active);
   transform: translateY(0.5px);
 }
-.btn:focus-visible { outline: 2px solid var(--primary-ring); outline-offset: 2px; border-radius: 10px; }
+.btn:focus-visible { outline: 2px solid var(--primary-ring); outline-offset: 2px; border-radius: var(--r-sm); }
 
 .btn-small { padding: 0.5rem 0.875rem; font-size: 0.875rem; }
 
@@ -800,7 +800,7 @@ a.tag:hover { color: var(--text); background: var(--surface-2); }
   width: 2rem;
   height: 2rem;
   border: 1px solid var(--primary-border);
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   background: linear-gradient(180deg, var(--primary-top), var(--primary-bottom));
   color: var(--primary-text);
   box-shadow: var(--primary-shadow);
