@@ -206,6 +206,8 @@ const PAGE_SIZE = 20;
 const ICON_GITHUB = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
 const ICON_SEARCH = '<svg aria-hidden="true" viewBox="0 0 16 16" width="18" height="18"><path fill="currentColor" d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>';
 const ICON_BUILDER = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>';
+const ICON_MOON = '<svg class="i-moon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z"/></svg>';
+const ICON_SUN = '<svg class="i-sun" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>';
 const ICON_ARROW = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z"/></svg>';
 
 function layout({ title, description, root, canonicalPath, body, assets, bodyClass = '', baseHref = '', extraHead = '' }) {
@@ -217,11 +219,12 @@ function layout({ title, description, root, canonicalPath, body, assets, bodyCla
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(d){d.classList.replace('no-js','js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
 ${baseHref ? `<base href="${esc(baseHref)}">\n` : ''}<title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0b0e" media="(prefers-color-scheme: dark)">
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(SITE_NAME)}">
 <meta property="og:title" content="${esc(title || SITE_NAME)}">
@@ -231,20 +234,20 @@ ${canonical ? `<meta property="og:url" content="${esc(canonical)}">\n` : ''}<lin
 <link rel="apple-touch-icon" href="${a}ikas-builders-mark.png">
 <link rel="preload" href="${a}fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${a}style.css?v=${assets.css}">
-${extraHead}<script>document.documentElement.classList.replace('no-js','js')</script>
-</head>
+${extraHead}</head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''} data-root="${root}">
 <a class="skip-link" href="#main">İçeriğe geç</a>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="${root || './'}">
-      <picture>
-        <source srcset="${a}ikas-builders-logo-dark.png" media="(prefers-color-scheme: dark)">
-        <img src="${a}ikas-builders-logo-light.png" alt="ikas Builders" width="1790" height="448">
-      </picture>
+      <img class="logo logo-light" src="${a}ikas-builders-logo-light.png" alt="ikas Builders" width="1790" height="448">
+      <img class="logo logo-dark" src="${a}ikas-builders-logo-dark.png" alt="ikas Builders" width="1790" height="448">
       <span class="brand-sub">Soru &amp; Yanıt</span>
     </a>
-    <a class="btn btn-small" href="${esc(NEW_QUESTION_URL)}">Soru sor</a>
+    <div class="header-actions">
+      <button type="button" id="theme-toggle" class="icon-btn needs-js" aria-label="Temayı değiştir" title="Temayı değiştir">${ICON_MOON}${ICON_SUN}</button>
+      <a class="btn btn-small" href="${esc(NEW_QUESTION_URL)}">Soru sor</a>
+    </div>
   </div>
 </header>
 ${body}
@@ -253,6 +256,7 @@ ${body}
     <p>Bu sayfalar <a href="${esc(REPO_URL)}/discussions">GitHub Discussions</a>'taki yanıtlanmış sorulardan otomatik üretilir. Yeni bir sorunuz varsa <a href="${esc(NEW_QUESTION_URL)}">Q&amp;A kategorisinde sorun</a>. Dokümantasyon: <a href="https://builders.ikas.com/">builders.ikas.com</a></p>
   </div>
 </footer>
+<script src="${a}theme.js?v=${assets.theme}" defer></script>
 </body>
 </html>
 `;
@@ -322,6 +326,7 @@ function renderListPage({ questions, pageQuestions, page, totalPages, topics, as
   const body = `
 <main id="main" class="wrap">
   <section class="intro">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>ikas Builders topluluğu</p>
     <h1>ikas geliştirici soruları</h1>
     <p>ikas Admin API, Studio, tema, uygulama ve webhook konularında sorulmuş ve yanıtlanmış sorular. Aradığınızı bulamazsanız <a href="${esc(NEW_QUESTION_URL)}">GitHub'da sorun</a>.</p>
   </section>
@@ -543,14 +548,16 @@ async function main() {
 
   const css = await readFile(path.join(ROOT, 'src', 'style.css'), 'utf8');
   const js = await readFile(path.join(ROOT, 'src', 'app.js'), 'utf8');
+  const themeJs = await readFile(path.join(ROOT, 'src', 'theme.js'), 'utf8');
   const index = JSON.stringify(buildSearchIndex(questions));
-  const assets = { css: hashOf(css), js: hashOf(js), index: hashOf(index) };
+  const assets = { css: hashOf(css), js: hashOf(js), theme: hashOf(themeJs), index: hashOf(index) };
 
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
   await write('.nojekyll', '');
   await write('assets/style.css', css);
   await write('assets/app.js', js);
+  await write('assets/theme.js', themeJs);
   await write('search-index.json', index);
   await cp(path.join(ROOT, 'src', 'assets'), path.join(DIST, 'assets'), { recursive: true });
   await copyFile(path.join(ROOT, 'src', 'assets', 'favicon.ico'), path.join(DIST, 'favicon.ico'));
