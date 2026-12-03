@@ -27,7 +27,9 @@ Konu etiketleri (Admin API, Studio Kod Modu, Webhook…) sitedeki filtreleri olu
 - Her soru kendi sayfasında, sohbet görünümünde: soru "Builder"dan, yanıt "ikas"tan gelen bir mesaj.
   Adres `q/<numara>-<başlık>/`; başlık değişse de çalışan kısa adres `q/<numara>/`.
 - Bağımlılık: yalnızca `marked`. Arayüz düz HTML/CSS/JS. Tema ilk açılışta sistem ayarını izler;
-  başlıktaki düğmeyle açık/koyu seçilebilir, seçim tarayıcıda saklanır (`src/theme.js`).
+  başlıktaki düğmeyle açık/koyu seçilebilir, seçim tarayıcıda saklanır (`src/site.js`).
+- Kod blokları derleme sırasında vurgulanır (`scripts/highlight.mjs`: graphql, js/ts, json, bash, http);
+  dil etiketi ve "Kopyala" düğmesi vardır. İstemcide vurgulama kodu çalışmaz.
 - `src/assets/`: builders.ikas.com'daki resmi ikas Builders logoları ve favicon (olduğu gibi kopyalandı;
   `ikas-builders-mark.png`, `favicon.ico`'nun PNG'ye çevrilmiş halidir) ve
   [Geist](https://github.com/vercel/geist-font) yazı tipi (SIL OFL 1.1, `src/assets/fonts/OFL.txt`).
@@ -37,7 +39,8 @@ scripts/build.mjs      veriyi çeker, sayfaları üretir
 scripts/serve.mjs      dist/ klasörünü yerelde sunar
 src/style.css          stil
 src/app.js             arama, konu filtresi, sonuç sayfalama
-src/theme.js           açık/koyu tema düğmesi
+src/site.js            açık/koyu tema düğmesi, kod kopyalama
+scripts/highlight.mjs  derleme sırasında sözdizimi vurgusu
 src/assets/            logolar, favicon, Geist yazı tipi
 .github/workflows/pages.yml
 ```

@@ -14,8 +14,9 @@
 import { cp, mkdir, readFile, rm, writeFile, copyFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
+import { highlight, languageOf } from './highlight.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -133,6 +134,7 @@ function titleHtml(title) {
 
 function stripHtml(html) {
   return html
+    .replace(/<figcaption[\s\S]*?<\/figcaption>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'").replace(/&amp;/g, '&')
@@ -189,10 +191,21 @@ md.use({
       const t = title ? ` title="${esc(title)}"` : '';
       return `<img src="${esc(href)}" alt="${esc(text)}"${t} loading="lazy" decoding="async">`;
     },
+    // Kod blokları: dil etiketi, kopyala düğmesi ve derleme sırasında sözdizimi vurgusu.
+    code({ text, lang }) {
+      const label = String(lang || '').trim().split(/\s+/)[0].slice(0, 20);
+      const known = languageOf(label);
+      const cls = known ? ` class="language-${known}"` : '';
+      return `<figure class="code-block">
+<figcaption class="code-head"><span class="code-lang">${label ? esc(label) : 'kod'}</span><button type="button" class="code-copy needs-js" aria-label="Kodu kopyala">${ICON_COPY}${ICON_CHECK}<span class="code-copy-text">Kopyala</span></button></figcaption>
+<pre tabindex="0"><code${cls}>${highlight(text.replace(/\n$/, ''), label)}</code></pre>
+</figure>
+`;
+    },
   },
 });
 
-function renderMarkdown(src) {
+export function renderMarkdown(src) {
   return md.parse(String(src || '').replace(/\r\n?/g, '\n')).trim();
 }
 
@@ -208,6 +221,8 @@ const ICON_SEARCH = '<svg aria-hidden="true" viewBox="0 0 16 16" width="18" heig
 const ICON_BUILDER = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>';
 const ICON_MOON = '<svg class="i-moon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z"/></svg>';
 const ICON_SUN = '<svg class="i-sun" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>';
+const ICON_COPY = '<svg class="i-copy" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75c0-.69-.56-1.25-1.25-1.25h-5.5c-.69 0-1.25.56-1.25 1.25v5.5c0 .69.56 1.25 1.25 1.25H5.5"/></svg>';
+const ICON_CHECK = '<svg class="i-check" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>';
 const ICON_ARROW_UP = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>';
 const ICON_ARROW = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z"/></svg>';
 
@@ -257,7 +272,7 @@ ${body}
     <p>Bu sayfalar <a href="${esc(REPO_URL)}/discussions">GitHub Discussions</a>'taki yanıtlanmış sorulardan otomatik üretilir. Yeni bir sorunuz varsa <a href="${esc(NEW_QUESTION_URL)}">Q&amp;A kategorisinde sorun</a>. Dokümantasyon: <a href="https://builders.ikas.com/">builders.ikas.com</a></p>
   </div>
 </footer>
-<script src="${a}theme.js?v=${assets.theme}" defer></script>
+<script src="${a}site.js?v=${assets.site}" defer></script>
 </body>
 </html>
 `;
@@ -548,16 +563,16 @@ async function main() {
 
   const css = await readFile(path.join(ROOT, 'src', 'style.css'), 'utf8');
   const js = await readFile(path.join(ROOT, 'src', 'app.js'), 'utf8');
-  const themeJs = await readFile(path.join(ROOT, 'src', 'theme.js'), 'utf8');
+  const siteJs = await readFile(path.join(ROOT, 'src', 'site.js'), 'utf8');
   const index = JSON.stringify(buildSearchIndex(questions));
-  const assets = { css: hashOf(css), js: hashOf(js), theme: hashOf(themeJs), index: hashOf(index) };
+  const assets = { css: hashOf(css), js: hashOf(js), site: hashOf(siteJs), index: hashOf(index) };
 
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
   await write('.nojekyll', '');
   await write('assets/style.css', css);
   await write('assets/app.js', js);
-  await write('assets/theme.js', themeJs);
+  await write('assets/site.js', siteJs);
   await write('search-index.json', index);
   await cp(path.join(ROOT, 'src', 'assets'), path.join(DIST, 'assets'), { recursive: true });
   await copyFile(path.join(ROOT, 'src', 'assets', 'favicon.ico'), path.join(DIST, 'favicon.ico'));
@@ -593,7 +608,10 @@ async function main() {
   console.log(`${questions.length} soru, ${totalPages} liste sayfası yazıldı (${skipped} tartışma atlandı: Q&A değil ya da kabul edilmiş yanıtı yok) -> ${path.relative(ROOT, DIST)}/`);
 }
 
-main().catch((err) => {
-  console.error(err.message || err);
-  process.exit(1);
-});
+// Doğrudan çalıştırıldığında derle; içe aktarıldığında (ör. test) yalnızca dışa aktarımları sun.
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  main().catch((err) => {
+    console.error(err.message || err);
+    process.exit(1);
+  });
+}
