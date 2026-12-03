@@ -44,6 +44,7 @@ src/assets/            logolar, favicon, Geist yazı tipi
 
 `.github/workflows/pages.yml`; tartışma veya yorum eklenip değiştiğinde, `main`'e push'ta ve elle
 (`workflow_dispatch`) çalışır. Siteyi derler ve `actions/deploy-pages` ile yayınlar.
+`main`'e açılan PR'larda yalnızca derleme kontrolü yapılır, yayın yapılmaz.
 
 Yayın varsayılan olarak **kapalıdır**. Açmak için repo sahibi:
 
