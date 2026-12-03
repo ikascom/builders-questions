@@ -19,17 +19,24 @@ Konu etiketleri (Admin API, Studio Kod Modu, Webhook…) sitedeki filtreleri olu
 
 - `scripts/build.mjs`, GitHub GraphQL API'den tartışmaları çeker, soru ve yanıtları Markdown'dan
   HTML'e çevirir (`marked`; ham HTML çalıştırılmaz, metin olarak gösterilir) ve `dist/` klasörüne yazar.
-- Ana sayfa: arama kutusu (başlık, soru ve yanıt içinde; Türkçe karakter ve büyük/küçük harf
-  duyarsız), konu filtreleri, soru listesi. Arama ve filtre adres çubuğuna yansır
-  (`?q=webhook&konu=Webhook`), bağlantı olarak paylaşılabilir.
-- Her soru kendi sayfasında: `q/<numara>-<başlık>/`. Başlık değişse de çalışan kısa adres: `q/<numara>/`.
+- Liste sayfaları: 20'şer soruluk statik sayfalar (`/`, `/sayfa/2/`, …); JavaScript olmadan da gezilebilir.
+  Ana sayfada yanıtların tamamı değil, yalnızca başlık ve kısa özet yer alır.
+- Arama ve konu filtreleri tüm soruları kapsar: derlemede üretilen `search-index.json` ilk
+  etkileşimde yüklenir; arama Türkçe karakter ve büyük/küçük harf duyarsızdır, sonuçlar da sayfalanır.
+  Arama, filtre ve sonuç sayfası adres çubuğuna yansır (`?q=webhook&konu=Webhook&s=2`), bağlantı olarak paylaşılabilir.
+- Her soru kendi sayfasında, sohbet görünümünde: soru "Builder"dan, yanıt "ikas"tan gelen bir mesaj.
+  Adres `q/<numara>-<başlık>/`; başlık değişse de çalışan kısa adres `q/<numara>/`.
 - Bağımlılık: yalnızca `marked`. Arayüz düz HTML/CSS/JS, açık ve koyu tema sistem ayarını izler.
+- `src/assets/`: builders.ikas.com'daki resmi ikas Builders logoları ve favicon (olduğu gibi kopyalandı;
+  `ikas-builders-mark.png`, `favicon.ico`'nun PNG'ye çevrilmiş halidir) ve
+  [Geist](https://github.com/vercel/geist-font) yazı tipi (SIL OFL 1.1, `src/assets/fonts/OFL.txt`).
 
 ```
 scripts/build.mjs      veriyi çeker, sayfaları üretir
 scripts/serve.mjs      dist/ klasörünü yerelde sunar
 src/style.css          stil
-src/app.js             ana sayfadaki arama ve filtre
+src/app.js             arama, konu filtresi, sonuç sayfalama
+src/assets/            logolar, favicon, Geist yazı tipi
 .github/workflows/pages.yml
 ```
 
