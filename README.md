@@ -1,6 +1,6 @@
 # ikas Builders Soruları
 
-ikas geliştiricileri ve partnerleri için soru-cevap arşivi. Sorular ve yanıtlar bu reponun
+ikas Builders topluluğunun soru-cevap arşivi. Sorular ve yanıtlar bu reponun
 [GitHub Discussions](https://github.com/ikascom/builders-questions/discussions) bölümünde tutulur;
 bu repo onlardan aranabilir, sade bir statik site üretir. Kapanan ikas Builders Slack kanalının
 yerini Discussions ve bu site alır.
@@ -30,6 +30,8 @@ Konu etiketleri (Admin API, Studio Kod Modu, Webhook…) sitedeki filtreleri olu
   başlıktaki düğmeyle açık/koyu seçilebilir, seçim tarayıcıda saklanır (`src/site.js`).
 - Kod blokları derleme sırasında vurgulanır (`scripts/highlight.mjs`: graphql, js/ts, json, bash, http);
   dil etiketi ve "Kopyala" düğmesi vardır. İstemcide vurgulama kodu çalışmaz.
+- Öne çıkan sorular: `featured.json`'a tartışma numaraları yazılırsa (ör. `[12, 37, 41]`, en çok 4)
+  ana sayfada arama kutusunun altında gösterilir. Liste boşsa bölüm görünmez.
 - `src/assets/`: builders.ikas.com'daki resmi ikas Builders logoları ve favicon (olduğu gibi kopyalandı;
   `ikas-builders-mark.png`, `favicon.ico`'nun PNG'ye çevrilmiş halidir) ve
   [Geist](https://github.com/vercel/geist-font) yazı tipi (SIL OFL 1.1, `src/assets/fonts/OFL.txt`).
@@ -42,6 +44,7 @@ src/app.js             arama, konu filtresi, sonuç sayfalama
 src/site.js            açık/koyu tema düğmesi, kod kopyalama
 scripts/highlight.mjs  derleme sırasında sözdizimi vurgusu
 src/assets/            logolar, favicon, Geist yazı tipi
+featured.json          ana sayfada öne çıkan soru numaraları (boşsa gizli)
 .github/workflows/pages.yml
 ```
 

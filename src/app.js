@@ -12,6 +12,7 @@
   var indexUrl = script.getAttribute('data-index');
   var status = document.getElementById('status');
   var browse = document.getElementById('browse');
+  var featured = document.getElementById('featured');
   var results = document.getElementById('results');
   var resultList = document.getElementById('result-list');
   var resultPager = document.getElementById('result-pager');
@@ -143,6 +144,7 @@
     history.replaceState(null, '', queryString(state.page));
 
     var active = state.q.trim() || state.topic;
+    if (featured) featured.hidden = !!active;
     if (!active) {
       browse.hidden = false;
       results.hidden = true;

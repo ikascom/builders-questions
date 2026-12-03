@@ -58,8 +58,9 @@
   --ink-hover: #2e2e33;
   --lime: #deff36;
   --lime-text: #18181b;
-  --count-dot-ring: rgb(24 24 27 / 0.18);
-  --count-dot-halo: rgb(222 255 54 / 0.35);
+  --count-bar-height: 0.3em;
+  --count-bar-bottom: 0.02em;
+  --count-bar-glow: none;
   --code-bg: rgb(24 24 27 / 0.035);
   --code-border: rgb(24 24 27 / 0.08);
   --code-text: #27272a;
@@ -116,8 +117,9 @@
     --border-strong: #2e2e35;
     --text: #ededf0;
     --text-2: #c9c9d0;
-    --count-dot-ring: rgb(0 0 0 / 0.4);
-    --count-dot-halo: rgb(222 255 54 / 0.14);
+    --count-bar-height: 0.075em;
+    --count-bar-bottom: -0.1em;
+    --count-bar-glow: 0 0 0.5em rgb(222 255 54 / 0.55), 0 0 0.15em rgb(222 255 54 / 0.8);
     --muted: #8b8b95;
     --faint: #5d5d66;
     --link: #8cb4ff;
@@ -167,8 +169,9 @@
   --border-strong: #2e2e35;
   --text: #ededf0;
   --text-2: #c9c9d0;
-  --count-dot-ring: rgb(0 0 0 / 0.4);
-  --count-dot-halo: rgb(222 255 54 / 0.14);
+  --count-bar-height: 0.075em;
+  --count-bar-bottom: -0.1em;
+  --count-bar-glow: 0 0 0.5em rgb(222 255 54 / 0.55), 0 0 0.15em rgb(222 255 54 / 0.8);
   --muted: #8b8b95;
   --faint: #5d5d66;
   --link: #8cb4ff;
@@ -439,31 +442,31 @@ a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
   font-size: 0.9375rem;
 }
 .count {
+  position: relative;
+  isolation: isolate;
   display: inline-block;
   margin: 0 0.0625em;
-  padding: 0.0625em 0.5em 0.0625em 0.4375em;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--panel);
-  box-shadow: var(--btn-shadow);
   color: var(--text);
-  line-height: 1.35;
-  white-space: nowrap;
-}
-.count-dot {
-  display: inline-block;
-  width: 0.4375em;
-  height: 0.4375em;
-  margin-right: 0.4em;
-  border-radius: 50%;
-  background: var(--lime);
-  box-shadow: 0 0 0 1px var(--count-dot-ring), 0 0 0 3.5px var(--count-dot-halo);
-  vertical-align: 0.1em;
-}
-.count-num {
+  font-size: 1.5em;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  vertical-align: -0.04em;
+  white-space: nowrap;
+}
+/* Açık temada rakamın altında fosforlu kalem gibi lime şerit, koyu temada ince ışıklı çizgi. */
+.count::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.08em;
+  right: -0.02em;
+  bottom: var(--count-bar-bottom);
+  height: var(--count-bar-height);
+  border-radius: 0.06em;
+  background: var(--lime);
+  box-shadow: var(--count-bar-glow);
 }
 
 .finder {
@@ -931,6 +934,41 @@ a.tag:hover { color: var(--text); background: var(--surface-2); }
 }
 .related a:hover { background: var(--subtle); }
 
+/* Ana sayfa: öne çıkan sorular (featured.json boşsa yok) */
+.featured { margin: 1.75rem 0 0; }
+.featured h2 {
+  margin: 0 0 0.625rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.featured ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.featured a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  height: 100%;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: var(--btn-shadow);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.featured a:hover { border-color: var(--border-strong); }
+.featured-topic { color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+
 /* Metin içeriği --------------------------------------------------------- */
 
 .prose {
@@ -961,7 +999,8 @@ a.tag:hover { color: var(--text); background: var(--surface-2); }
 .prose code,
 .q-title code,
 .msg-title code,
-.related code {
+.related code,
+.featured code {
   padding: 0.0625em 0.3125em;
   border: 1px solid var(--code-border);
   border-radius: var(--r-xs);
@@ -1078,7 +1117,7 @@ a.tag:hover { color: var(--text); background: var(--surface-2); }
 .site-footer a:hover { color: var(--text); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .btn, .icon-btn, .chip, a.tag, .pager a, .q-item, .related a {
+  .btn, .icon-btn, .chip, a.tag, .pager a, .q-item, .related a, .featured a {
     transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
   }
 }

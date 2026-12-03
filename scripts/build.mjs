@@ -329,7 +329,20 @@ function renderItem(q, root) {
       </li>`;
 }
 
-function renderListPage({ questions, pageQuestions, page, totalPages, topics, assets }) {
+function renderFeatured(featured, root) {
+  if (!featured.length) return '';
+  const items = featured.map((q) => `
+      <li><a href="${root}${q.path}">${q.topics[0] ? `<span class="featured-topic">${esc(q.topics[0])}</span>` : ''}<span class="featured-title">${titleHtml(q.rawTitle)}</span></a></li>`).join('');
+  return `
+  <section id="featured" class="featured" aria-labelledby="featured-h">
+    <h2 id="featured-h">Öne çıkan sorular</h2>
+    <ul role="list">${items}
+    </ul>
+  </section>
+`;
+}
+
+function renderListPage({ questions, pageQuestions, page, totalPages, topics, featured = [], assets }) {
   const root = page <= 1 ? '' : '../../';
   const chips = [`<button type="button" class="chip" data-topic="" aria-pressed="true">Tümü <span class="chip-count">${questions.length}</span></button>`]
     .concat(topics.map((t) => `<button type="button" class="chip" data-topic="${esc(t.name)}" aria-pressed="false"${t.description ? ` title="${esc(t.description)}"` : ''}>${esc(t.name)} <span class="chip-count">${t.count}</span></button>`))
@@ -342,8 +355,8 @@ function renderListPage({ questions, pageQuestions, page, totalPages, topics, as
   const body = `
 <main id="main" class="wrap">
   <section class="intro">
-    <h1>ikas geliştirici soruları</h1>
-    <p class="intro-lead">Bugüne kadar yanıtlanmış <span class="count"><span class="count-dot" aria-hidden="true"></span><span class="count-num">${questions.length}</span></span> soruyu inceleyin.</p>
+    <h1>ikas Builders soruları</h1>
+    <p class="intro-lead">Builders topluluğunda yanıtlanmış <span class="count">${questions.length}</span> soruyu inceleyin.</p>
     <p class="intro-sub">Aradığınızı bulamazsanız <a href="${esc(NEW_QUESTION_URL)}">GitHub'da sorun</a>.</p>
   </section>
 
@@ -359,6 +372,7 @@ function renderListPage({ questions, pageQuestions, page, totalPages, topics, as
     </div>
   </div>
 
+${page === 1 ? renderFeatured(featured, root) : ''}
   <p id="status" class="status" role="status" aria-live="polite" data-default="${esc(status)}">${esc(status)}</p>
 
   <div id="browse">
@@ -380,7 +394,7 @@ function renderListPage({ questions, pageQuestions, page, totalPages, topics, as
 
   return layout({
     title: page > 1 ? `Sayfa ${page}` : '',
-    description: 'ikas geliştiricileri ve partnerleri için yanıtlanmış sorular: Admin API, Studio, tema yayınlama, uygulama, OAuth ve webhook.',
+    description: 'ikas Builders topluluğunda yanıtlanmış sorular: Admin API, Studio, tema yayınlama, uygulama, OAuth ve webhook.',
     root,
     canonicalPath: pagePath(page),
     body,
@@ -578,11 +592,12 @@ async function main() {
   await cp(path.join(ROOT, 'src', 'assets'), path.join(DIST, 'assets'), { recursive: true });
   await copyFile(path.join(ROOT, 'src', 'assets', 'favicon.ico'), path.join(DIST, 'favicon.ico'));
 
+  const featured = await loadFeatured(questions);
   const totalPages = Math.max(1, Math.ceil(questions.length / PAGE_SIZE));
   const listPaths = [];
   for (let page = 1; page <= totalPages; page++) {
     const pageQuestions = questions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-    await write(`${pagePath(page)}index.html`, renderListPage({ questions, pageQuestions, page, totalPages, topics, assets }));
+    await write(`${pagePath(page)}index.html`, renderListPage({ questions, pageQuestions, page, totalPages, topics, featured, assets }));
     listPaths.push(pagePath(page));
   }
   // sayfa/1/ -> ana sayfa
@@ -607,6 +622,22 @@ async function main() {
 
   const skipped = data.discussions.length - questions.length;
   console.log(`${questions.length} soru, ${totalPages} liste sayfası yazıldı (${skipped} tartışma atlandı: Q&A değil ya da kabul edilmiş yanıtı yok) -> ${path.relative(ROOT, DIST)}/`);
+}
+
+// featured.json: ana sayfada "Öne çıkan sorular" olarak gösterilecek tartışma numaraları (en çok 4).
+// Dosya yoksa ya da liste boşsa bölüm gösterilmez.
+async function loadFeatured(questions) {
+  let numbers = [];
+  try {
+    numbers = JSON.parse(await readFile(path.join(ROOT, 'featured.json'), 'utf8'));
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw new Error(`featured.json okunamadı: ${err.message}`);
+  }
+  if (!Array.isArray(numbers)) throw new Error('featured.json bir sayı listesi olmalı, ör. [12, 37]');
+  const byNumber = new Map(questions.map((q) => [q.number, q]));
+  const missing = numbers.filter((n) => !byNumber.has(Number(n)));
+  if (missing.length) console.warn(`featured.json: bulunamayan ya da yanıtsız tartışmalar atlandı: ${missing.join(', ')}`);
+  return [...new Set(numbers.map(Number))].map((n) => byNumber.get(n)).filter(Boolean).slice(0, 4);
 }
 
 // Doğrudan çalıştırıldığında derle; içe aktarıldığında (ör. test) yalnızca dışa aktarımları sun.
