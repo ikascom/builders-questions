@@ -343,7 +343,8 @@ function renderListPage({ questions, pageQuestions, page, totalPages, topics, as
 <main id="main" class="wrap">
   <section class="intro">
     <h1>ikas geliştirici soruları</h1>
-    <p>ikas Admin API, Studio, tema, uygulama ve webhook konularında sorulmuş ve yanıtlanmış sorular. Aradığınızı bulamazsanız <a href="${esc(NEW_QUESTION_URL)}">GitHub'da sorun</a>.</p>
+    <p class="intro-lead">Bugüne kadar yanıtlanmış <span class="count"><span class="count-dot" aria-hidden="true"></span><span class="count-num">${questions.length}</span></span> soruyu inceleyin.</p>
+    <p class="intro-sub">Aradığınızı bulamazsanız <a href="${esc(NEW_QUESTION_URL)}">GitHub'da sorun</a>.</p>
   </section>
 
   <div class="finder needs-js">
