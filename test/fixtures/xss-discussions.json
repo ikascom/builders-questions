@@ -1,0 +1,138 @@
+{
+  "fetchedAt": "2026-12-07T00:00:00Z",
+  "labels": [
+    {
+      "name": "Admin API",
+      "description": "\"><img src=x onerror=alert(1)>"
+    },
+    {
+      "name": "<svg onload=\"document.title='PWNED'\">",
+      "description": ""
+    }
+  ],
+  "discussions": [
+    {
+      "number": 9001,
+      "title": "xsstitle </script><script>document.title='PWNED'</script> <img src=x onerror=\"document.title='PWNED'\"> `<b>` & \"tırnak\" 'tek' ",
+      "body": "Merhaba <script>document.title='PWNED'</script> ve <img src=x onerror=\"document.title='PWNED'\"> ile <svg onload=\"document.title='PWNED'\"></svg>\n<iframe src=\"https://evil.example\"></iframe><style>body{display:none}</style><form action=\"https://evil.example\"><input name=p></form><object data=x></object><embed src=x>\n<a href=\"javascript:document.title='PWNED'\">ham bağlantı</a>\n[js](javascript:alert(1)) [JS](JaVaScRiPt:alert(1)) [ent](&#106;avascript:alert(1)) [tab](java\tscript:alert(1))\n[data](data:text/html,<script>alert(1)</script>) [vb](vbscript:msgbox(1)) [proto](//evil.example) [bs](/\\evil.example)\n![js](javascript:alert(1)) ![data](data:image/svg+xml,<svg onload=alert(1)>) ![http](http://insecure.example/a.png) ![ok](https://example.com/ok.png \"t\\\" onerror=\\\"alert(1)\")\n[başlıklı](https://ok.example \"a\\\" onmouseover=\\\"alert(1)\") <https://auto.example> [iç](#bolum) [posta](mailto:a@example.com)\n```\"><script>alert(1)</script>\n</script><script>document.title='PWNED'</script>\nconst s = \"<img src=x onerror=alert(1)>\";\n```\n\n<div data-code-block=\"0000000000000000-0\"></div>\n<!-- <script>alert(1)</script> -->\n\n- [x] görev\n\n| a | b |\n|:-:|---|\n| <img src=x onerror=alert(1)> | `<b>` |",
+      "url": "javascript:alert(1)",
+      "createdAt": "2026-12-02T10:00:00Z",
+      "updatedAt": "2026-12-01T10:00:00Z",
+      "category": {
+        "slug": "q-a"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "Admin API"
+          },
+          {
+            "name": "<svg onload=\"document.title='PWNED'\">"
+          },
+          {
+            "name": "\"><script>alert(1)</script>"
+          }
+        ]
+      },
+      "answer": {
+        "body": "Yanıt: <script>document.title='PWNED'</script> [tıkla](javascript:alert(1)) ![x](https://example.com/a.png)\n\n```bash\necho \"</script><script>document.title='PWNED'</script>\"\n```\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=q-a) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
+        "url": "x",
+        "createdAt": "2026-12-02T10:00:00Z",
+        "updatedAt": "2026-12-02T10:00:00Z",
+        "authorAssociation": "MEMBER"
+      }
+    },
+    {
+      "number": 9002,
+      "title": "İkinci soru \"><svg onload=alert(1)> `</code><script>alert(1)</script>`",
+      "body": "Merhaba <script>document.title='PWNED'</script> ve <img src=x onerror=\"document.title='PWNED'\"> ile <svg onload=\"document.title='PWNED'\"></svg>\n<iframe src=\"https://evil.example\"></iframe><style>body{display:none}</style><form action=\"https://evil.example\"><input name=p></form><object data=x></object><embed src=x>\n<a href=\"javascript:document.title='PWNED'\">ham bağlantı</a>\n[js](javascript:alert(1)) [JS](JaVaScRiPt:alert(1)) [ent](&#106;avascript:alert(1)) [tab](java\tscript:alert(1))\n[data](data:text/html,<script>alert(1)</script>) [vb](vbscript:msgbox(1)) [proto](//evil.example) [bs](/\\evil.example)\n![js](javascript:alert(1)) ![data](data:image/svg+xml,<svg onload=alert(1)>) ![http](http://insecure.example/a.png) ![ok](https://example.com/ok.png \"t\\\" onerror=\\\"alert(1)\")\n[başlıklı](https://ok.example \"a\\\" onmouseover=\\\"alert(1)\") <https://auto.example> [iç](#bolum) [posta](mailto:a@example.com)\n```\"><script>alert(1)</script>\n</script><script>document.title='PWNED'</script>\nconst s = \"<img src=x onerror=alert(1)>\";\n```\n\n<div data-code-block=\"0000000000000000-0\"></div>\n<!-- <script>alert(1)</script> -->\n\n- [x] görev\n\n| a | b |\n|:-:|---|\n| <img src=x onerror=alert(1)> | `<b>` |",
+      "url": "https://github.com/ikascom/builders-questions/discussions/9002",
+      "createdAt": "2026-12-03T10:00:00Z",
+      "updatedAt": "2026-12-01T10:00:00Z",
+      "category": {
+        "slug": "q-a"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "Admin API"
+          },
+          {
+            "name": "<svg onload=\"document.title='PWNED'\">"
+          },
+          {
+            "name": "\"><script>alert(1)</script>"
+          }
+        ]
+      },
+      "answer": {
+        "body": "Yanıt: <script>document.title='PWNED'</script> [tıkla](javascript:alert(1)) ![x](https://example.com/a.png)\n\n```bash\necho \"</script><script>document.title='PWNED'</script>\"\n```\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=q-a) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
+        "url": "x",
+        "createdAt": "2026-12-02T10:00:00Z",
+        "updatedAt": "2026-12-02T10:00:00Z",
+        "authorAssociation": "MEMBER"
+      }
+    },
+    {
+      "number": 9003,
+      "title": "Ekip dışı yanıt UNTRUSTED_QUESTION_MARKER",
+      "body": "Merhaba <script>document.title='PWNED'</script> ve <img src=x onerror=\"document.title='PWNED'\"> ile <svg onload=\"document.title='PWNED'\"></svg>\n<iframe src=\"https://evil.example\"></iframe><style>body{display:none}</style><form action=\"https://evil.example\"><input name=p></form><object data=x></object><embed src=x>\n<a href=\"javascript:document.title='PWNED'\">ham bağlantı</a>\n[js](javascript:alert(1)) [JS](JaVaScRiPt:alert(1)) [ent](&#106;avascript:alert(1)) [tab](java\tscript:alert(1))\n[data](data:text/html,<script>alert(1)</script>) [vb](vbscript:msgbox(1)) [proto](//evil.example) [bs](/\\evil.example)\n![js](javascript:alert(1)) ![data](data:image/svg+xml,<svg onload=alert(1)>) ![http](http://insecure.example/a.png) ![ok](https://example.com/ok.png \"t\\\" onerror=\\\"alert(1)\")\n[başlıklı](https://ok.example \"a\\\" onmouseover=\\\"alert(1)\") <https://auto.example> [iç](#bolum) [posta](mailto:a@example.com)\n```\"><script>alert(1)</script>\n</script><script>document.title='PWNED'</script>\nconst s = \"<img src=x onerror=alert(1)>\";\n```\n\n<div data-code-block=\"0000000000000000-0\"></div>\n<!-- <script>alert(1)</script> -->\n\n- [x] görev\n\n| a | b |\n|:-:|---|\n| <img src=x onerror=alert(1)> | `<b>` |",
+      "url": "https://github.com/ikascom/builders-questions/discussions/9003",
+      "createdAt": "2026-12-04T10:00:00Z",
+      "updatedAt": "2026-12-01T10:00:00Z",
+      "category": {
+        "slug": "q-a"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "Admin API"
+          },
+          {
+            "name": "<svg onload=\"document.title='PWNED'\">"
+          },
+          {
+            "name": "\"><script>alert(1)</script>"
+          }
+        ]
+      },
+      "answer": {
+        "body": "UNTRUSTED_ANSWER_MARKER [tıkla](https://phishing.example)\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=q-a) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
+        "url": "x",
+        "createdAt": "2026-12-02T10:00:00Z",
+        "updatedAt": "2026-12-02T10:00:00Z",
+        "authorAssociation": "NONE"
+      }
+    },
+    {
+      "number": 9004,
+      "title": "Yazar ilişkisi olmayan eski önbellek UNTRUSTED_QUESTION_MARKER",
+      "body": "Merhaba <script>document.title='PWNED'</script> ve <img src=x onerror=\"document.title='PWNED'\"> ile <svg onload=\"document.title='PWNED'\"></svg>\n<iframe src=\"https://evil.example\"></iframe><style>body{display:none}</style><form action=\"https://evil.example\"><input name=p></form><object data=x></object><embed src=x>\n<a href=\"javascript:document.title='PWNED'\">ham bağlantı</a>\n[js](javascript:alert(1)) [JS](JaVaScRiPt:alert(1)) [ent](&#106;avascript:alert(1)) [tab](java\tscript:alert(1))\n[data](data:text/html,<script>alert(1)</script>) [vb](vbscript:msgbox(1)) [proto](//evil.example) [bs](/\\evil.example)\n![js](javascript:alert(1)) ![data](data:image/svg+xml,<svg onload=alert(1)>) ![http](http://insecure.example/a.png) ![ok](https://example.com/ok.png \"t\\\" onerror=\\\"alert(1)\")\n[başlıklı](https://ok.example \"a\\\" onmouseover=\\\"alert(1)\") <https://auto.example> [iç](#bolum) [posta](mailto:a@example.com)\n```\"><script>alert(1)</script>\n</script><script>document.title='PWNED'</script>\nconst s = \"<img src=x onerror=alert(1)>\";\n```\n\n<div data-code-block=\"0000000000000000-0\"></div>\n<!-- <script>alert(1)</script> -->\n\n- [x] görev\n\n| a | b |\n|:-:|---|\n| <img src=x onerror=alert(1)> | `<b>` |",
+      "url": "https://github.com/ikascom/builders-questions/discussions/9004",
+      "createdAt": "2026-12-05T10:00:00Z",
+      "updatedAt": "2026-12-01T10:00:00Z",
+      "category": {
+        "slug": "q-a"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "Admin API"
+          },
+          {
+            "name": "<svg onload=\"document.title='PWNED'\">"
+          },
+          {
+            "name": "\"><script>alert(1)</script>"
+          }
+        ]
+      },
+      "answer": {
+        "body": "UNTRUSTED_ANSWER_MARKER\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=q-a) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
+        "url": "x",
+        "createdAt": "2026-12-02T10:00:00Z",
+        "updatedAt": "2026-12-02T10:00:00Z"
+      }
+    }
+  ]
+}

@@ -17,8 +17,6 @@
   var resultList = document.getElementById('result-list');
   var resultPager = document.getElementById('result-pager');
   var empty = document.getElementById('empty');
-  var emptyAsk = document.getElementById('empty-ask');
-  var askBase = emptyAsk ? emptyAsk.getAttribute('href') : '';
   var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
   var defaultStatus = status.getAttribute('data-default') || status.textContent;
 
@@ -33,11 +31,27 @@
       .toLowerCase();
   }
 
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  // Güvenlik: dizindeki başlık, özet ve etiketler ile adres çubuğundaki ?q= / ?konu= değerleri
+  // güvenilmeyen metindir. Sonuçlar yalnızca DOM API'leriyle (textContent, setAttribute) kurulur;
+  // innerHTML ya da HTML dizesi kullanılmaz.
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    (children || []).forEach(function (c) {
+      if (c != null) node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
+
+  // Başlıktaki `kod` parçaları <code> olarak gösterilir (scripts/build.mjs titleHtml() ile aynı kural).
+  function titleNodes(title) {
+    return String(title).split(/`([^`]+)`/).map(function (part, i) {
+      return i % 2 ? el('code', null, [part]) : part;
     });
   }
+
+  // Dizindeki yol yalnızca q/<numara>-<slug>/ biçiminde olabilir.
+  var SAFE_PATH = /^q\/\d+(?:-[a-z0-9-]+)?\/$/;
 
   // scripts/build.mjs içindeki pageNumbers() ile aynı mantık.
   function pageNumbers(current, total) {
@@ -109,28 +123,35 @@
     return qs ? '?' + qs : location.pathname;
   }
 
-  function itemHtml(r) {
-    return '<li class="q-item">' +
-      '<h2 class="q-title"><a href="' + esc(root + r.p) + '">' + r.h + '</a></h2>' +
-      (r.e ? '<p class="q-excerpt">' + esc(r.e) + '</p>' : '') +
-      '<p class="q-meta">' + r.l.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
-      '<time datetime="' + esc(r.d) + '">' + esc(r.dt) + '</time></p>' +
-      '</li>';
+  function itemNode(r) {
+    var meta = (r.l || []).map(function (t) { return el('span', { class: 'tag' }, [String(t)]); });
+    meta.push(el('time', { datetime: String(r.d) }, [String(r.dt)]));
+    var href = SAFE_PATH.test(r.p) ? root + r.p : root || './';
+    return el('li', { class: 'q-item' }, [
+      el('h2', { class: 'q-title' }, [el('a', { href: href }, titleNodes(r.h))]),
+      r.e ? el('p', { class: 'q-excerpt' }, [String(r.e)]) : null,
+      el('p', { class: 'q-meta' }, meta),
+    ]);
   }
 
-  function pagerHtml(current, total) {
-    if (total <= 1) return '';
-    var step = function (n, label, rel) {
+  function pagerNodes(current, total) {
+    if (total <= 1) return [];
+    var step = function (n, rel) {
+      var arrow = rel === 'prev' ? '← ' : ' →';
+      var label = el('span', { class: 'pager-label' }, [rel === 'prev' ? 'Önceki' : 'Sonraki']);
+      var children = rel === 'prev' ? [arrow, label] : [label, arrow];
       return n >= 1 && n <= total
-        ? '<a class="pager-step" href="' + esc(queryString(n)) + '" data-page="' + n + '" rel="' + rel + '" aria-label="' + (rel === 'prev' ? 'Önceki' : 'Sonraki') + ' sayfa">' + label + '</a>'
-        : '<span class="pager-step" aria-disabled="true">' + label + '</span>';
+        ? el('a', { class: 'pager-step', href: queryString(n), 'data-page': String(n), rel: rel, 'aria-label': (rel === 'prev' ? 'Önceki' : 'Sonraki') + ' sayfa' }, children)
+        : el('span', { class: 'pager-step', 'aria-disabled': 'true' }, children);
     };
     var nums = pageNumbers(current, total).map(function (n) {
-      if (n === null) return '<span class="pager-gap" aria-hidden="true">…</span>';
-      return '<a class="pager-num" href="' + esc(queryString(n)) + '" data-page="' + n + '"' +
-        (n === current ? ' aria-current="page"' : ' aria-label="Sayfa ' + n + '"') + '>' + n + '</a>';
-    }).join('');
-    return step(current - 1, '← <span class="pager-label">Önceki</span>', 'prev') + '<span class="pager-nums">' + nums + '</span>' + step(current + 1, '<span class="pager-label">Sonraki</span> →', 'next');
+      if (n === null) return el('span', { class: 'pager-gap', 'aria-hidden': 'true' }, ['…']);
+      var attrs = { class: 'pager-num', href: queryString(n), 'data-page': String(n) };
+      if (n === current) attrs['aria-current'] = 'page';
+      else attrs['aria-label'] = 'Sayfa ' + n;
+      return el('a', attrs, [String(n)]);
+    });
+    return [step(current - 1, 'prev'), el('span', { class: 'pager-nums' }, nums), step(current + 1, 'next')];
   }
 
   function syncChips() {
@@ -172,13 +193,10 @@
 
     browse.hidden = true;
     results.hidden = false;
-    resultList.innerHTML = slice.map(itemHtml).join('');
-    resultPager.innerHTML = pagerHtml(state.page, total);
+    resultList.replaceChildren.apply(resultList, slice.map(itemNode));
+    resultPager.replaceChildren.apply(resultPager, pagerNodes(state.page, total));
     resultPager.hidden = total <= 1;
     empty.hidden = matches.length !== 0;
-    if (emptyAsk && askBase) {
-      emptyAsk.setAttribute('href', state.q ? askBase + '&title=' + encodeURIComponent(state.q) : askBase);
-    }
 
     var label = matches.length + ' sonuç';
     if (state.topic) label += ' · ' + state.topic;
