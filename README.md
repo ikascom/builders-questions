@@ -1,7 +1,7 @@
 # ikas Builders Soruları
 
-ikas Builders soru-cevap arşivi: ikas üzerinde uygulama, tema ve entegrasyon geliştirenlerin sorduğu
-ve ikas ekibinin yanıtladığı sorular.
+ikas üzerinde uygulama, tema ve entegrasyon geliştirenlerin soru-cevap alanı. Takıldığınız
+konuyu sorun, ikas ekibi yanıtlasın; daha önce sorulup yanıtlanan sorulara da sitede göz atabilirsiniz.
 
 **Site:** https://ikascom.github.io/builders-questions/
 
