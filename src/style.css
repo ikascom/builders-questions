@@ -103,7 +103,7 @@
   --r-sm: 6px;
   --r: 8px;
   --r-lg: 12px;
-  --wrap: 58rem;
+  --wrap: 70rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -849,7 +849,7 @@ a.tag:hover { color: var(--text); background: var(--surface-2); }
    shadcn/ui AI sohbet örneklerindeki düzen: kullanıcı mesajı sağda sade bir
    baloncuk, yanıt sayfada düz metin, altta bir mesaj kutusu. */
 
-.wrap-thread { max-width: 56rem; }
+.wrap-thread { max-width: 64rem; }
 
 .crumbs {
   display: flex;
@@ -905,7 +905,7 @@ a.tag:hover { color: var(--text); background: var(--surface-2); }
 .msg-user .msg-head { justify-content: flex-end; }
 
 .bubble {
-  max-width: min(44rem, 88%);
+  max-width: min(52rem, 88%);
   padding: 0.75rem 1rem 0.8125rem;
   border-radius: var(--r-lg);
   background: var(--bubble-user);
