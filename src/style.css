@@ -84,6 +84,17 @@
   --btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(24 24 27 / 0.05), 0 1px 2px rgb(24 24 27 / 0.05);
   --btn-shadow-active: inset 0 1px 2px rgb(24 24 27 / 0.08);
   --input-shadow: inset 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 0 rgb(255 255 255 / 0.6);
+  /* Birincil eylem (ör. "Soru sor"): mor-çivit degrade, koyu kenarlık, üstte ince parlama. */
+  --primary-top: #6c60f6;
+  --primary-bottom: #4f3ef0;
+  --primary-top-hover: #7a6ff8;
+  --primary-bottom-hover: #5a4af2;
+  --primary-border: #3f30d6;
+  --primary-text: #ffffff;
+  --primary-ring: #6c60f6;
+  --primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(63 48 214 / 0.28), 0 4px 12px -3px rgb(79 62 240 / 0.35);
+  --primary-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.26), 0 1px 2px rgb(63 48 214 / 0.3), 0 6px 16px -4px rgb(79 62 240 / 0.42);
+  --primary-shadow-active: inset 0 1px 2px rgb(30 20 120 / 0.35), 0 1px 1px rgb(63 48 214 / 0.2);
   color-scheme: light;
 
   --font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -139,6 +150,11 @@
     --btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 -1px 0 rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.3);
     --btn-shadow-active: inset 0 1px 2px rgb(0 0 0 / 0.4);
     --input-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+    --primary-border: #4536e0;
+    --primary-ring: #8f86fa;
+    --primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 14px -4px rgb(108 96 246 / 0.45);
+    --primary-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.24), 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 18px -4px rgb(108 96 246 / 0.55);
+    --primary-shadow-active: inset 0 1px 2px rgb(10 5 60 / 0.5);
     color-scheme: dark;
   }
 }
@@ -186,6 +202,11 @@
   --btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 -1px 0 rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.3);
   --btn-shadow-active: inset 0 1px 2px rgb(0 0 0 / 0.4);
   --input-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+  --primary-border: #4536e0;
+  --primary-ring: #8f86fa;
+  --primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 14px -4px rgb(108 96 246 / 0.45);
+  --primary-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.24), 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 18px -4px rgb(108 96 246 / 0.55);
+  --primary-shadow-active: inset 0 1px 2px rgb(10 5 60 / 0.5);
   color-scheme: dark;
 }
 
@@ -334,6 +355,57 @@ a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
   .logo { height: 24px; }
   .brand-sub { display: none; }
 }
+
+/* Düğmeler -------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--r-sm);
+  background: linear-gradient(180deg, var(--primary-top), var(--primary-bottom));
+  color: var(--primary-text);
+  box-shadow: var(--primary-shadow);
+  text-shadow: 0 1px 0 rgb(30 20 120 / 0.2);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn:hover {
+  color: var(--primary-text);
+  background: linear-gradient(180deg, var(--primary-top-hover), var(--primary-bottom-hover));
+  box-shadow: var(--primary-shadow-hover);
+}
+.btn:active {
+  background: linear-gradient(180deg, var(--primary-bottom), var(--primary-top));
+  box-shadow: var(--primary-shadow-active);
+  transform: translateY(0.5px);
+}
+.btn:focus-visible { outline: 2px solid var(--primary-ring); outline-offset: 2px; border-radius: var(--r-sm); }
+
+.btn-small { padding: 0.5rem 0.875rem; font-size: 0.875rem; }
+
+/* İkincil düğme: açık yüzey, ince kenarlık, aynı iç gölge dili. */
+.btn-ghost {
+  border-color: var(--border-strong);
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--btn-shadow);
+  text-shadow: none;
+}
+.btn-ghost:hover { border-color: var(--border-strong); background: var(--subtle); color: var(--text); box-shadow: var(--btn-shadow); }
+.btn-ghost:active { background: var(--subtle); box-shadow: var(--btn-shadow-active); }
+.btn-ghost:focus-visible { outline-color: var(--focus); border-radius: var(--r); }
+.btn-xs { gap: 0.375rem; padding: 0.3125rem 0.625rem; font-size: 0.8125rem; }
+.btn-xs svg { width: 14px; height: 14px; }
 
 /* Liste sayfaları ------------------------------------------------------- */
 
@@ -767,7 +839,7 @@ a.tag:hover { color: var(--text); background: var(--surface-2); }
   text-align: center;
   color: var(--muted);
 }
-.empty p { margin: 0; }
+.empty p { margin: 0 0 1.25rem; }
 .empty strong { color: var(--text); font-weight: 500; }
 
 #results { margin-bottom: 4rem; }
@@ -856,9 +928,91 @@ a.tag:hover { color: var(--text); background: var(--surface-2); }
 .msg-ikas .prose { font-size: 1rem; }
 .msg-ikas .prose > :last-child { margin-bottom: 0; }
 
+.msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 1rem 0 0;
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+
+/* Mesaj kutusu: tartışmaya GitHub'da yazmaya götüren, metin alanı görünümlü bağlantı */
+.prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 6.5rem;
+  padding: 0.875rem 0.75rem 0.625rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--input-shadow), var(--shadow-sm);
+  color: var(--faint);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.prompt:hover {
+  color: var(--muted);
+  border-color: color-mix(in srgb, var(--border-strong) 65%, var(--muted));
+}
+.prompt:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--focus) 60%, var(--border-strong));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 14%, transparent);
+}
+.prompt-text { flex: 1; }
+.prompt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.prompt-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.prompt-hint svg { width: 13px; height: 13px; }
+.prompt-send {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--r-sm);
+  background: linear-gradient(180deg, var(--primary-top), var(--primary-bottom));
+  color: var(--primary-text);
+  box-shadow: var(--primary-shadow);
+}
+.prompt:hover .prompt-send {
+  background: linear-gradient(180deg, var(--primary-top-hover), var(--primary-bottom-hover));
+  box-shadow: var(--primary-shadow-hover);
+}
+.prompt:active .prompt-send { box-shadow: var(--primary-shadow-active); }
+
+.after-chat {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.after-chat a { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 500; text-decoration: none; }
+.after-chat a:hover { text-decoration: underline; }
+.after-chat svg { width: 14px; height: 14px; }
+
 @media (max-width: 560px) {
   .conversation { gap: 1.75rem; padding-top: 1.75rem; }
   .bubble { max-width: 100%; }
+  .prompt { min-height: 5.75rem; }
 }
 
 .related { margin: 3.5rem 0 4rem; }
@@ -1071,12 +1225,12 @@ a.tag:hover { color: var(--text); background: var(--surface-2); }
 .site-footer a:hover { color: var(--text); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .icon-btn, .chip, a.tag, .pager a, .q-item, .related a, .featured a {
+  .btn, .icon-btn, .chip, a.tag, .pager a, .q-item, .related a, .featured a {
     transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
   }
 }
 
 @media print {
-  .site-header, .site-footer, .related, .crumbs, .avatar, .finder { display: none; }
+  .site-header, .site-footer, .prompt, .after-chat, .related, .crumbs, .avatar, .finder, .msg-actions { display: none; }
   .bubble { background: none !important; padding: 0 !important; }
 }

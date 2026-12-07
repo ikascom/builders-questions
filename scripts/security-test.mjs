@@ -201,7 +201,7 @@ async function browserChecks(out, fixture) {
   try {
     const qPayload = '"><img src=x onerror="document.title=\'PWNED\'"><script>document.title=\'PWNED\'</script>';
     const cases = [
-      { name: 'zararlı ?q=', url: `${base}?q=${encodeURIComponent(qPayload)}` },
+      { name: 'zararlı ?q=', url: `${base}?q=${encodeURIComponent(qPayload)}`, askTitle: qPayload },
       { name: 'zararlı ?konu=', url: `${base}?konu=${encodeURIComponent('<svg onload="document.title=\'PWNED\'">')}&q=a` },
       // Yük başlığı içeren soruyu arama sonucunda göstermek için dizindeki bir parçayla ara.
       { name: 'arama sonucunda zararlı başlık', url: `${base}?q=${encodeURIComponent('xsstitle')}`, expectResults: true },
@@ -213,6 +213,10 @@ async function browserChecks(out, fixture) {
       check(!/<title>PWNED/.test(dom) && !dom.includes('PWNED-RAN'), `tarayıcı (${c.name}): yük çalıştı`);
       check(!/<img[^>]+src="x"/.test(dom), `tarayıcı (${c.name}): enjekte <img> DOM'da`);
       check(!/<svg[^>]+onload/i.test(dom), `tarayıcı (${c.name}): enjekte <svg> DOM'da`);
+      if (c.askTitle) {
+        const ask = (/<a id="empty-ask"[^>]*href="([^"]*)"/.exec(dom) || [])[1] || '';
+        check(ask === `https://github.com/ikascom/builders-questions/discussions/new?category=q-a&amp;title=${encodeURIComponent(c.askTitle)}`, `tarayıcı (${c.name}): boş sonuçtaki soru sorma adresi hatalı: ${ask}`);
+      }
       if (c.expectResults) {
         const list = (/<ol id="result-list"[^>]*>([\s\S]*?)<\/ol>/.exec(dom) || [])[1] || '';
         check(/class="q-item"/.test(list), `tarayıcı (${c.name}): arama sonucu çıkmadı`);
@@ -233,7 +237,8 @@ async function browserChecks(out, fixture) {
 async function main() {
   const out = await mkdtemp(path.join(tmpdir(), 'bq-security-'));
   try {
-    const { stdout, stderr } = await run(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--data', FIXTURE, '--out', out], { cwd: ROOT });
+    const env = { ...process.env, GITHUB_REPOSITORY: 'ikascom/builders-questions', QA_CATEGORY: 'q-a', SITE_URL: '' };
+    const { stdout, stderr } = await run(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--data', FIXTURE, '--out', out], { cwd: ROOT, env });
     process.stdout.write(`  derleme: ${stdout.trim()}\n`);
     if (stderr.trim()) process.stdout.write(`  uyarı: ${stderr.trim()}\n`);
 
@@ -263,22 +268,53 @@ async function main() {
     const pages = htmlFiles.map((f) => path.relative(out, f));
     check(!pages.some((p) => /\.\.|javascript/i.test(p)), 'beklenmeyen dosya yolu');
 
-    // Salt okunur site: soru sorma / yorum yazma / GitHub'a yönlendirme yok.
-    const all = (await Promise.all(files.map((f) => readFile(f, 'utf8')))).join('\n');
-    check(!/discussions\/new/i.test(all), "çıktıda discussions/new bağlantısı var");
-    check(!/href="https?:\/\/(?:www\.)?github\.com\/ikascom\/builders-questions/i.test(all), 'çıktıda private repoya bağlantı var');
-    check(!/Soru sor|sorun<|GitHub'da (?:gör|sor|yaz)|Tartışmaya GitHub/i.test(all), "çıktıda 'Soru sor' / GitHub yönlendirmesi var");
-    check(!/class="(?:prompt|after-chat|msg-actions)|id="empty-ask"/.test(all), 'çıktıda kaldırılan soru sorma öğesi var');
+    // Soru sorma bağlantıları: her sayfada başlıkta "Soru sor"; soru sayfasında GitHub'da gör / yaz.
+    const REPO_URL = 'https://github.com/ikascom/builders-questions';
+    const ASK = `${REPO_URL}/discussions/new?category=q-a`;
+    for (const f of htmlFiles) {
+      const text = await readFile(f, 'utf8');
+      if (/http-equiv="refresh"/.test(text)) continue; // yönlendirme sayfaları
+      check(text.includes(`<a class="btn btn-small" href="${ASK}">Soru sor</a>`), `${path.relative(out, f)}: başlıkta "Soru sor" yok`);
+    }
+    const home = await readFile(path.join(out, 'index.html'), 'utf8');
+    check(home.includes(`<a id="empty-ask" class="btn" href="${ASK}">`), 'ana sayfada boş sonuç "GitHub\'da soru sor" bağlantısı yok');
+    check(home.includes(`Aradığınızı bulamazsanız <a href="${ASK}">GitHub'da sorun</a>`), 'ana sayfada "GitHub\'da sorun" yok');
 
-    // Yanıtlardaki tartışma bağlantıları sitedeki sayfaya çevrilir; sitede yoksa düz metin kalır.
+    // Yalnızca ekip yanıtlı sorular yayınlanır; yanıtsız ya da ekip dışı yanıtlı sorular hiç görünmez.
+    check(index.map((r) => r.n).sort().join() === '9001,9002', `yayınlanan sorular beklenmedik: ${index.map((r) => r.n).join()}`);
+    check(!pages.some((p) => /q\/900[3-5]/.test(p)), 'ekip yanıtı olmayan soru için sayfa üretilmiş');
+
     const page9001 = await readFile(path.join(out, index.find((r) => r.n === 9001).p, 'index.html'), 'utf8');
+    const page9002 = await readFile(path.join(out, index.find((r) => r.n === 9002).p, 'index.html'), 'utf8');
     const path9002 = index.find((r) => r.n === 9002).p;
+    // 9001'in url alanı "javascript:alert(1)": numaradan üretilen GitHub adresine düşmeli.
+    check(page9001.includes(`<a class="btn btn-ghost btn-xs" href="${REPO_URL}/discussions/9001">`), 'soru sayfasında "GitHub\'da gör" doğru adreste değil');
+    check(page9001.includes(`<a class="prompt" href="${REPO_URL}/discussions/9001">`), 'soru sayfasında GitHub yazma kutusu yok');
+    check(page9001.includes(`<p class="after-chat">Farklı bir sorunuz mu var? <a href="${ASK}">`), 'soru sayfasında "Yeni soru sorun" yok');
+    check(page9002.includes(`href="${REPO_URL}/discussions/9002"`), '9002 tartışma adresi yok');
+
+    // Yanıtlardaki tartışma bağlantıları, soru sitede varsa sitedeki sayfaya çevrilir; yoksa GitHub'da kalır.
     check(page9001.includes(`<a href="../../${path9002}">#9002</a>`), 'tartışma bağlantısı sitedeki sayfaya çevrilmedi');
     check(page9001.includes(`(bkz. <a href="../../${path9002}">#9002</a> yorum)`), 'yorum bağlantısı (#discussioncomment) sitedeki sayfaya çevrilmedi');
-    check(page9001.includes('yayınlanmamış #9003 burada'), 'sitede olmayan tartışma bağlantısı düz metne dönmedi');
-    check(page9001.includes('repo sayfası burada'), 'repo bağlantısı düz metne dönmedi');
     check(page9001.includes(`çıplak <a href="../../${path9002}">#9002</a> adres`), 'çıplak tartışma adresi çevrilmedi');
+    check(page9001.includes(`<a href="${REPO_URL}/discussions/9003" rel="noopener noreferrer nofollow">yayınlanmamış #9003 burada</a>`), 'sitede olmayan tartışma GitHub bağlantısı olarak kalmadı');
     check(!/<a href="\.\.\/\.\.\/q\/[^"]*" rel=/.test(page9001), 'site içi bağlantıya rel eklenmiş');
+
+    // Ortam değişkenlerinden gelen repo / kategori adı bağlantılarda öznitelik kaçışlı olmalı.
+    const evil = await mkdtemp(path.join(tmpdir(), 'bq-security-env-'));
+    try {
+      await run(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--data', FIXTURE, '--out', evil], {
+        cwd: ROOT,
+        env: { ...env, GITHUB_REPOSITORY: 'o/r"><img src=x onerror=alert(1)>', QA_CATEGORY: 'q-a"><script>alert(1)</script>' },
+      });
+      for (const f of (await listFiles(evil)).filter((x) => x.endsWith('.html'))) {
+        auditHtml(f, await readFile(f, 'utf8'), { themeScript: THEME_SCRIPT, themeHash: THEME_SCRIPT_HASH });
+      }
+      const evilHome = await readFile(path.join(evil, 'index.html'), 'utf8');
+      check(evilHome.includes('href="https://github.com/o/r&quot;&gt;&lt;img src=x onerror=alert(1)&gt;/discussions/new?category=q-a%22%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E"'), 'soru sorma bağlantısı kaçışlanmamış');
+    } finally {
+      await rm(evil, { recursive: true, force: true });
+    }
 
     // Doğrudan sanitize testleri (ayrıştırıcı farklarını yakalamak için)
     const md = (s) => renderMarkdown(s);

@@ -1,17 +1,24 @@
 # ikas Builders Soruları
 
-ikas Builders topluluğunun soru-cevap arşivi. Sorular ve yanıtlar bu (private) reponun
-GitHub Discussions bölümünde tutulur; bu repo onlardan aranabilir, sade ve **salt okunur** bir statik
-site üretir. Sitede soru sorma, yorum yazma ya da GitHub'a yönlendiren bağlantı yoktur.
+ikas Builders topluluğunun soru-cevap arşivi. Sorular ve yanıtlar bu reponun
+[GitHub Discussions](https://github.com/ikascom/builders-questions/discussions) bölümünde tutulur;
+bu repo onlardan aranabilir, sade bir statik site üretir. Kapanan ikas Builders Slack kanalının
+yerini Discussions ve bu site alır.
 
 ## Soru sormak
 
-Sorular dev@ikas.com üzerinden toplanır.
+1. [Discussions → Q&A](https://github.com/ikascom/builders-questions/discussions/new?category=q-a) kategorisinde yeni bir tartışma açın.
+2. Başlığa tek bir soru yazın; açıklamaya bağlamı ekleyin (ne denediniz, hata mesajı, ilgili API/komut).
+   Mağaza adı, token, müşteri verisi gibi gizli bilgileri paylaşmayın.
+3. Bir yanıt sorunu çözdüğünde **Mark as answer** ile işaretleyin.
 
-Sitede yalnızca **Q&A** kategorisinde olan, **kabul edilmiş yanıtı** bulunan ve yanıtı repo ekibinden
-(owner, member, collaborator) gelen sorular görünür. Konu etiketleri (Admin API, Studio Kod Modu,
-Webhook…) sitedeki filtreleri oluşturur. Yanıtlardaki bu reponun tartışma bağlantıları
-(`…/discussions/12`) derlemede sitenin kendi soru sayfasına çevrilir; sitede karşılığı yoksa düz metin kalır.
+Yalnızca **Q&A** kategorisinde olan ve **kabul edilmiş yanıtı** bulunan sorular sitede görünür.
+Konu etiketleri (Admin API, Studio Kod Modu, Webhook…) sitedeki filtreleri oluşturur.
+
+Sitede yalnızca ikas ekibinin (repo owner, member ya da collaborator) yazdığı yanıtlar yayınlanır;
+ekipten bir yanıtı kabul edilmemiş sorular sitede görünmez. Q&A formu
+`.github/DISCUSSION_TEMPLATE/q-a.yml` dosyasındadır. Yanıtlardaki bu reponun tartışma bağlantıları
+(`…/discussions/12`) derlemede, soru sitede varsa sitenin kendi soru sayfasına çevrilir.
 
 ## Site nasıl üretilir
 
@@ -55,9 +62,12 @@ featured.json          ana sayfada öne çıkan soru numaraları (boşsa gizli)
 (`workflow_dispatch`) çalışır. Siteyi derler ve `actions/deploy-pages` ile yayınlar.
 `main`'e açılan PR'larda yalnızca derleme kontrolü yapılır, yayın yapılmaz.
 
-Yayın varsayılan olarak **kapalıdır**: `PAGES_ENABLED` repo değişkeni `true` olmadıkça iş akışı yalnızca
-derleme yapar. Discussions reposu private kalacak; site ileride ayrı, public bir yerden yayınlanacak
-(bu kurulum henüz yapılmadı).
+Yayın varsayılan olarak **kapalıdır**. Açmak için repo sahibi:
+
+1. Repo public olduktan sonra *Settings → Pages → Source: GitHub Actions* seçer.
+2. *Settings → Secrets and variables → Actions → Variables* altında `PAGES_ENABLED` = `true` ekler.
+
+Bu ikisi yapılana kadar iş akışı yalnızca derleme yapar, bir şey yayınlamaz.
 
 İş akışı en az yetkiyle çalışır: derleme işi yalnızca `contents: read` ve `discussions: read` alır,
 yayın yetkileri (`pages: write`, `id-token: write`) yalnızca yayın işindedir. Üçüncü taraf eylemler

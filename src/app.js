@@ -17,6 +17,8 @@
   var resultList = document.getElementById('result-list');
   var resultPager = document.getElementById('result-pager');
   var empty = document.getElementById('empty');
+  var emptyAsk = document.getElementById('empty-ask');
+  var askBase = emptyAsk ? emptyAsk.getAttribute('href') : '';
   var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
   var defaultStatus = status.getAttribute('data-default') || status.textContent;
 
@@ -197,6 +199,9 @@
     resultPager.replaceChildren.apply(resultPager, pagerNodes(state.page, total));
     resultPager.hidden = total <= 1;
     empty.hidden = matches.length !== 0;
+    if (emptyAsk && askBase) {
+      emptyAsk.setAttribute('href', state.q ? askBase + '&title=' + encodeURIComponent(state.q) : askBase);
+    }
 
     var label = matches.length + ' sonuç';
     if (state.topic) label += ' · ' + state.topic;

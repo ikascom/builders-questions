@@ -43,10 +43,11 @@ const CATEGORY = process.env.QA_CATEGORY || 'q-a';
 const SITE_URL = normalizeSiteUrl(process.env.SITE_URL);
 const OFFLINE = process.argv.includes('--offline');
 
-// Site salt okunurdur: ziyaretçiyi soru açmaya ya da (private) GitHub reposuna yönlendiren bağlantı yoktur.
+const REPO_URL = `https://github.com/${REPO}`;
+const NEW_QUESTION_URL = `${REPO_URL}/discussions/new?category=${encodeURIComponent(CATEGORY)}`;
+
 // İçerikteki bu reponun tartışma bağlantıları sitenin kendi soru sayfalarına çevrilir (repoLink).
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const REPO_LINK = new RegExp(`^https?://(?:www\\.)?github\\.com/${escapeRe(REPO)}(?:[/?#]|$)`, 'i');
 const REPO_DISCUSSION_LINK = new RegExp(`^https?://(?:www\\.)?github\\.com/${escapeRe(REPO)}/discussions/(\\d+)(?:[/?#]|$)`, 'i');
 const SITE_NAME = 'ikas Builders Soruları';
 
@@ -70,7 +71,7 @@ query($owner: String!, $name: String!, $cursor: String) {
     discussions(first: 50, after: $cursor, orderBy: { field: CREATED_AT, direction: DESC }) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title body createdAt updatedAt
+        number title body url createdAt updatedAt
         category { slug }
         labels(first: 20) { nodes { name } }
         answer { body createdAt updatedAt authorAssociation }
@@ -189,6 +190,14 @@ export function safeJson(value) {
   return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
+// Tartışma adresi yalnızca bu reponun tartışma adresi olabilir; değilse numaradan üretilir.
+function discussionUrl(url, number) {
+  const prefix = `${REPO_URL}/discussions/`;
+  return typeof url === 'string' && url.startsWith(prefix) && /^\d+$/.test(url.slice(prefix.length))
+    ? url
+    : `${prefix}${number}`;
+}
+
 // GitHub'ın ISO 8601 tarihleri olduğu gibi kullanılır; başka bir değer derlemeyi durdurur.
 function isoDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:\d{2})$/.test(value) || Number.isNaN(Date.parse(value))) {
@@ -214,13 +223,12 @@ let codeBlocks = [];
 // Soru numarası -> sitedeki yol (q/12-slug/). Soru sayfaları kökün iki altında olduğundan '../../' eklenir.
 let questionPaths = new Map();
 
-// Bu reponun bağlantısı mı? Değilse undefined; sitede karşılığı olan tartışmaysa göreli yol;
-// karşılığı yoksa (yanıtsız, başka kategori, repo sayfası vb.) '' -> bağlantı düz metne döner.
+// Sitede karşılığı olan bir tartışmanın bağlantısıysa sitedeki göreli yolu döner, değilse undefined
+// (bağlantı olduğu gibi kalır: repo public olduğundan GitHub'daki sayfa açılabilir).
 export function repoLink(href) {
-  if (!REPO_LINK.test(href)) return undefined;
   const m = REPO_DISCUSSION_LINK.exec(href);
   const target = m && questionPaths.get(Number(m[1]));
-  return target ? `../../${target}` : '';
+  return target ? `../../${target}` : undefined;
 }
 const hasScheme = (href) => /^[a-z][a-z0-9+.-]*:/i.test(href);
 
@@ -243,7 +251,7 @@ md.use({
         const m = REPO_DISCUSSION_LINK.exec(href);
         // Çıplak adres (otomatik bağlantı) ise adres yerine #numara gösterilir.
         if (m && raw === href) text = `#${m[1]}`;
-        return internal ? `<a href="${esc(internal)}">${text}</a>` : text;
+        return `<a href="${esc(internal)}">${text}</a>`;
       }
       if (!SAFE_HREF.test(href)) return text;
       const attrs = [`href="${esc(href)}"`];
@@ -296,7 +304,7 @@ const PROSE_POLICY = {
     a(tagName, attribs) {
       const href = attribs.href || '';
       const out = { ...attribs };
-      if (href && (!SAFE_HREF.test(href) || repoLink(href) !== undefined)) delete out.href;
+      if (href && !SAFE_HREF.test(href)) delete out.href;
       if (out.href && hasScheme(out.href)) out.rel = LINK_REL;
       else delete out.rel;
       return { tagName, attribs: out };
@@ -347,6 +355,7 @@ const PAGE_SIZE = 20;
 
 // src/assets (resmi ikas Builders logoları, Geist yazı tipi) olduğu gibi dist/assets'e kopyalanır.
 
+const ICON_GITHUB = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
 const ICON_SEARCH = '<svg aria-hidden="true" viewBox="0 0 16 16" width="18" height="18"><path fill="currentColor" d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.04 3.04a.75.75 0 1 1-1.06 1.06l-3.04-3.04ZM11.5 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>';
 const ICON_BUILDER = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>';
 const ICON_MOON = '<svg class="i-moon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z"/></svg>';
@@ -354,6 +363,8 @@ const ICON_SUN = '<svg class="i-sun" aria-hidden="true" viewBox="0 0 24 24" widt
 const ICON_COPY = '<svg class="i-copy" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75c0-.69-.56-1.25-1.25-1.25h-5.5c-.69 0-1.25.56-1.25 1.25v5.5c0 .69.56 1.25 1.25 1.25H5.5"/></svg>';
 const ICON_CHECK = '<svg class="i-check" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>';
 const ICON_CARET = '<svg class="count-caret needs-js" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>';
+const ICON_ARROW_UP = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>';
+const ICON_ARROW = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z"/></svg>';
 
 // Sayfa açılırken temanın yanıp sönmemesi için <head> içinde çalışan tek satır içi betik.
 // CSP'de yalnızca bu betiğin SHA-256 özetine izin verilir; içerik değişirse özet de değişir.
@@ -415,13 +426,14 @@ ${extraHead}</head>
     </a>
     <div class="header-actions">
       <button type="button" id="theme-toggle" class="icon-btn needs-js" aria-label="Temayı değiştir" title="Temayı değiştir">${ICON_MOON}${ICON_SUN}</button>
+      <a class="btn btn-small" href="${esc(NEW_QUESTION_URL)}">Soru sor</a>
     </div>
   </div>
 </header>
 ${body}
 <footer class="site-footer">
   <div class="wrap">
-    <p>Bu sayfalar ikas ekibinin yanıtladığı sorulardan otomatik üretilir. Dokümantasyon: <a href="https://builders.ikas.com/">builders.ikas.com</a></p>
+    <p>Bu sayfalar <a href="${esc(REPO_URL)}/discussions">GitHub Discussions</a>'taki yanıtlanmış sorulardan otomatik üretilir. Yeni bir sorunuz varsa <a href="${esc(NEW_QUESTION_URL)}">Q&amp;A kategorisinde sorun</a>. Dokümantasyon: <a href="https://builders.ikas.com/">builders.ikas.com</a></p>
   </div>
 </footer>
 <script src="${a}site.js?v=${assets.site}" defer></script>
@@ -544,7 +556,7 @@ function renderListPage({ questions, pageQuestions, page, totalPages, topics, fe
   <section class="intro">
     <h1>ikas Builders soruları</h1>
     <p class="intro-lead">Builders topluluğunda yanıtlanmış ${renderCount(questions.length, topics, root)} soruyu inceleyin.</p>
-    <p class="intro-sub needs-js">Sayıya tıklayıp konulara göre dağılımı görebilirsiniz.</p>
+    <p class="intro-sub"><span class="needs-js">Sayıya tıklayıp konulara göre dağılımı görebilirsiniz. </span>Aradığınızı bulamazsanız <a href="${esc(NEW_QUESTION_URL)}">GitHub'da sorun</a>.</p>
   </section>
 
   <div class="finder needs-js">
@@ -572,7 +584,8 @@ ${page === 1 ? renderFeatured(featured, root) : ''}
     <ol id="result-list" class="q-list" role="list"></ol>
     <nav id="result-pager" class="pager" aria-label="Sonuç sayfaları" hidden></nav>
     <div id="empty" class="empty" hidden>
-      <p><strong>Sonuç bulunamadı.</strong> Farklı bir kelime deneyin ya da konu filtresini kaldırın.</p>
+      <p><strong>Sonuç bulunamadı.</strong> Farklı bir kelime deneyin ya da sorunuzu toplulukla paylaşın.</p>
+      <a id="empty-ask" class="btn" href="${esc(NEW_QUESTION_URL)}">${ICON_GITHUB} GitHub'da soru sor</a>
     </div>
   </div>
 </main>
@@ -624,8 +637,21 @@ function renderQuestion(q, related, assets) {
       </p>
       <h2 class="visually-hidden">Yanıt</h2>
       <div class="prose">${q.answerHtml}</div>
+      <p class="msg-actions">
+        <a class="btn btn-ghost btn-xs" href="${esc(q.url)}">${ICON_GITHUB}<span>GitHub'da gör</span></a>
+        <span class="msg-ref">#${q.number}</span>
+      </p>
     </div>
   </article>
+
+  <a class="prompt" href="${esc(q.url)}">
+    <span class="prompt-text">Bu soruya eklemek istediğiniz bir şey mi var? Tartışmaya GitHub'da yazın…</span>
+    <span class="prompt-bar">
+      <span class="prompt-hint">${ICON_GITHUB}<span>GitHub Discussions</span></span>
+      <span class="prompt-send" aria-hidden="true">${ICON_ARROW_UP}</span>
+    </span>
+  </a>
+  <p class="after-chat">Farklı bir sorunuz mu var? <a href="${esc(NEW_QUESTION_URL)}">Yeni soru sorun ${ICON_ARROW}</a></p>
 
   ${related.length ? `<aside class="related" aria-labelledby="rel-h">
     <h2 id="rel-h">Aynı konudaki sorular</h2>
@@ -668,7 +694,7 @@ function render404(assets) {
 <main id="main" class="wrap">
   <section class="intro">
     <h1>Sayfa bulunamadı</h1>
-    <p>Aradığınız soru taşınmış ya da kaldırılmış olabilir. <a href="./">Tüm sorulara</a> göz atın.</p>
+    <p>Aradığınız soru taşınmış ya da kaldırılmış olabilir. <a href="./">Tüm sorulara</a> göz atın ya da <a href="${esc(NEW_QUESTION_URL)}">GitHub'da sorun</a>.</p>
   </section>
 </main>`;
   return layout({ title: 'Sayfa bulunamadı', description: 'Sayfa bulunamadı.', root: '', canonicalPath: null, body, assets, baseHref: base });
@@ -728,6 +754,7 @@ async function main() {
         number: d.number,
         rawTitle: d.title.trim(),
         title,
+        url: discussionUrl(d.url, d.number),
         createdAt: isoDate(d.createdAt),
         answeredAt: isoDate(d.answer.createdAt),
         topics: d.labels.nodes.map((l) => String(l.name)).filter((n) => n && !DEFAULT_LABELS.has(n)),

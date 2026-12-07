@@ -1,0 +1,52 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorularınız ikas ekibi tarafından incelenip yanıtlanır; ekibin yanıtladığı sorular ikas Builders Soruları sitesinde de yayınlanır.
+        **Bu alan herkese açıktır:** token, API anahtarı, client secret, mağaza adı, müşteri ya da sipariş bilgisi gibi gizli veya kişisel verileri paylaşmayın.
+
+  - type: textarea
+    id: soru
+    attributes:
+      label: Sorunuz
+      description: Tek bir soruyu kısa ve net yazın. Başlığa da aynı soruyu yazabilirsiniz.
+      placeholder: Örn. Admin API ile oluşturduğum siparişler müşterinin sipariş geçmişinde neden görünmüyor?
+    validations:
+      required: true
+
+  - type: textarea
+    id: baglam
+    attributes:
+      label: Bağlam
+      description: Hangi ürün ve sürümle çalışıyorsunuz?
+      placeholder: |
+        - Alan: Admin API / Storefront / Studio Kod Modu / Studio Editör / Webhook / App Store
+        - API sürümü ya da paket sürümü (ör. @ikas/admin-api-client 1.x)
+        - Uygulama türü: özel uygulama / App Store uygulaması / tema
+    validations:
+      required: true
+
+  - type: textarea
+    id: denenen
+    attributes:
+      label: Ne denediniz?
+      description: Denediğiniz adımlar, beklediğiniz ve gördüğünüz sonuç.
+    validations:
+      required: false
+
+  - type: textarea
+    id: kod
+    attributes:
+      label: Kod ya da hata mesajı
+      description: İlgili sorgu, kod parçası ya da hata çıktısı. Token ve anahtarları silin ya da `***` ile değiştirin.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: gizlilik
+    attributes:
+      label: Gizlilik
+      options:
+        - label: Kişisel veri, mağaza adı, API anahtarı ya da token paylaşmadım
+          required: true
