@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// GitHub Discussions (Q&A) -> statik site (dist/).
+// GitHub Discussions (Soru-Cevap kategorisi) -> statik site (dist/).
 //
 // Ortam değişkenleri:
 //   GITHUB_TOKEN       Discussions okuma yetkili token (zorunlu, --offline hariç)
 //   GITHUB_REPOSITORY  owner/repo (varsayılan: ikascom/builders-questions)
-//   QA_CATEGORY        Gösterilecek kategori slug'ı (varsayılan: q-a)
+//   QA_CATEGORY        Gösterilecek kategori slug'ı (varsayılan: soru-cevap). Kategori bulunamazsa
+//                      ya da hiç soru çıkmazsa derleme hata verir; boş site yayınlanmaz.
 //   SITE_URL           Yayın adresi (ör. https://ikascom.github.io/builders-questions/).
 //                      Verilirse canonical, sitemap.xml ve 404 sayfası için kullanılır.
 //
@@ -39,7 +40,9 @@ const DATA_FILE = argValue('--data');
 const CACHE = path.join(ROOT, '.cache', 'discussions.json');
 
 const REPO = process.env.GITHUB_REPOSITORY || 'ikascom/builders-questions';
-const CATEGORY = process.env.QA_CATEGORY || 'q-a';
+const CATEGORY = process.env.QA_CATEGORY || 'soru-cevap';
+// Bağlantı metinlerinde kullanılan kategori adı; veride kategori listesi varsa oradan alınır.
+let CATEGORY_NAME = 'Soru-Cevap';
 const SITE_URL = normalizeSiteUrl(process.env.SITE_URL);
 const OFFLINE = process.argv.includes('--offline');
 
@@ -68,6 +71,7 @@ const QUERY = `
 query($owner: String!, $name: String!, $cursor: String) {
   repository(owner: $owner, name: $name) {
     labels(first: 100) { nodes { name description } }
+    discussionCategories(first: 50) { nodes { name slug } }
     discussions(first: 50, after: $cursor, orderBy: { field: CREATED_AT, direction: DESC }) {
       pageInfo { hasNextPage endCursor }
       nodes {
@@ -88,6 +92,7 @@ async function fetchFromGitHub() {
   const [owner, name] = REPO.split('/');
   const discussions = [];
   let labels = [];
+  let categories = [];
   let cursor = null;
   do {
     const res = await fetch('https://api.github.com/graphql', {
@@ -104,11 +109,14 @@ async function fetchFromGitHub() {
     if (json.errors?.length) throw new Error(`GitHub GraphQL: ${JSON.stringify(json.errors)}`);
     const repo = json.data.repository;
     if (!repo) throw new Error(`${REPO} bulunamadı ya da token erişemiyor.`);
-    if (!cursor) labels = repo.labels.nodes;
+    if (!cursor) {
+      labels = repo.labels.nodes;
+      categories = repo.discussionCategories.nodes;
+    }
     discussions.push(...repo.discussions.nodes);
     cursor = repo.discussions.pageInfo.hasNextPage ? repo.discussions.pageInfo.endCursor : null;
   } while (cursor);
-  return { fetchedAt: new Date().toISOString(), labels, discussions };
+  return { fetchedAt: new Date().toISOString(), labels, categories, discussions };
 }
 
 async function loadData() {
@@ -433,7 +441,7 @@ ${extraHead}</head>
 ${body}
 <footer class="site-footer">
   <div class="wrap">
-    <p>Bu sayfalar <a href="${esc(REPO_URL)}/discussions">GitHub Discussions</a>'taki yanıtlanmış sorulardan otomatik üretilir. Yeni bir sorunuz varsa <a href="${esc(NEW_QUESTION_URL)}">Q&amp;A kategorisinde sorun</a>. Dokümantasyon: <a href="https://builders.ikas.com/">builders.ikas.com</a></p>
+    <p>Bu sayfalar <a href="${esc(REPO_URL)}/discussions">GitHub Discussions</a>'taki yanıtlanmış sorulardan otomatik üretilir. Yeni bir sorunuz varsa <a href="${esc(NEW_QUESTION_URL)}">${esc(CATEGORY_NAME)} kategorisinde sorun</a>. Dokümantasyon: <a href="https://builders.ikas.com/">builders.ikas.com</a></p>
   </div>
 </footer>
 <script src="${a}site.js?v=${assets.site}" defer></script>
@@ -737,6 +745,15 @@ async function main() {
   const data = await loadData();
   const labelInfo = new Map(data.labels.map((l) => [l.name, l]));
 
+  // Kategori yeniden adlandırılırsa ya da yanlış ayarlanırsa boş site yayınlanmasın.
+  if (Array.isArray(data.categories)) {
+    const category = data.categories.find((c) => c.slug === CATEGORY);
+    if (!category) {
+      throw new Error(`Tartışma kategorisi bulunamadı: "${CATEGORY}". Mevcut kategoriler: ${data.categories.map((c) => c.slug).join(', ')}. QA_CATEGORY ayarını kontrol edin.`);
+    }
+    CATEGORY_NAME = category.name;
+  }
+
   const untrusted = data.discussions.filter((d) => d.category?.slug === CATEGORY && d.answer
     && !TRUSTED_ANSWER_AUTHORS.has(d.answer.authorAssociation));
   if (untrusted.length) {
@@ -762,6 +779,10 @@ async function main() {
       };
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.number - a.number);
+
+  if (!questions.length) {
+    throw new Error(`"${CATEGORY}" kategorisinde yayınlanacak soru yok (ekipten kabul edilmiş yanıtı olan tartışma bulunamadı). Boş site yayınlanmaz.`);
+  }
 
   // Metinler, tartışma bağlantıları sitedeki sayfalara çevrilebilsin diye yollar belli olduktan sonra işlenir.
   questionPaths = new Map(questions.map((q) => [q.number, q.path]));
@@ -832,7 +853,7 @@ async function main() {
   }
 
   const skipped = data.discussions.length - questions.length;
-  console.log(`${questions.length} soru, ${totalPages} liste sayfası yazıldı (${skipped} tartışma atlandı: Q&A değil, kabul edilmiş yanıtı yok ya da yanıt repo ekibinden değil) -> ${path.relative(ROOT, DIST)}/`);
+  console.log(`${questions.length} soru, ${totalPages} liste sayfası yazıldı (${skipped} tartışma atlandı: ${CATEGORY_NAME} kategorisinde değil, kabul edilmiş yanıtı yok ya da yanıt repo ekibinden değil) -> ${path.relative(ROOT, DIST)}/`);
 }
 
 // featured.json: ana sayfada "Öne çıkan sorular" olarak gösterilecek tartışma numaraları (en çok 4).

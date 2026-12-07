@@ -10,6 +10,16 @@
       "description": ""
     }
   ],
+  "categories": [
+    {
+      "name": "Soru-Cevap",
+      "slug": "soru-cevap"
+    },
+    {
+      "name": "Duyurular",
+      "slug": "announcements"
+    }
+  ],
   "discussions": [
     {
       "number": 9001,
@@ -19,7 +29,7 @@
       "createdAt": "2026-12-02T10:00:00Z",
       "updatedAt": "2026-12-01T10:00:00Z",
       "category": {
-        "slug": "q-a"
+        "slug": "soru-cevap"
       },
       "labels": {
         "nodes": [
@@ -35,7 +45,7 @@
         ]
       },
       "answer": {
-        "body": "Yanıt: <script>document.title='PWNED'</script> [tıkla](javascript:alert(1)) ![x](https://example.com/a.png)\n\n```bash\necho \"</script><script>document.title='PWNED'</script>\"\n```\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=q-a) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
+        "body": "Yanıt: <script>document.title='PWNED'</script> [tıkla](javascript:alert(1)) ![x](https://example.com/a.png)\n\n```bash\necho \"</script><script>document.title='PWNED'</script>\"\n```\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=soru-cevap) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
         "url": "x",
         "createdAt": "2026-12-02T10:00:00Z",
         "updatedAt": "2026-12-02T10:00:00Z",
@@ -50,7 +60,7 @@
       "createdAt": "2026-12-03T10:00:00Z",
       "updatedAt": "2026-12-01T10:00:00Z",
       "category": {
-        "slug": "q-a"
+        "slug": "soru-cevap"
       },
       "labels": {
         "nodes": [
@@ -66,7 +76,7 @@
         ]
       },
       "answer": {
-        "body": "Yanıt: <script>document.title='PWNED'</script> [tıkla](javascript:alert(1)) ![x](https://example.com/a.png)\n\n```bash\necho \"</script><script>document.title='PWNED'</script>\"\n```\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=q-a) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
+        "body": "Yanıt: <script>document.title='PWNED'</script> [tıkla](javascript:alert(1)) ![x](https://example.com/a.png)\n\n```bash\necho \"</script><script>document.title='PWNED'</script>\"\n```\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=soru-cevap) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
         "url": "x",
         "createdAt": "2026-12-02T10:00:00Z",
         "updatedAt": "2026-12-02T10:00:00Z",
@@ -81,7 +91,7 @@
       "createdAt": "2026-12-04T10:00:00Z",
       "updatedAt": "2026-12-01T10:00:00Z",
       "category": {
-        "slug": "q-a"
+        "slug": "soru-cevap"
       },
       "labels": {
         "nodes": [
@@ -97,7 +107,7 @@
         ]
       },
       "answer": {
-        "body": "UNTRUSTED_ANSWER_MARKER [tıkla](https://phishing.example)\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=q-a) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
+        "body": "UNTRUSTED_ANSWER_MARKER [tıkla](https://phishing.example)\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=soru-cevap) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
         "url": "x",
         "createdAt": "2026-12-02T10:00:00Z",
         "updatedAt": "2026-12-02T10:00:00Z",
@@ -112,7 +122,7 @@
       "createdAt": "2026-12-05T10:00:00Z",
       "updatedAt": "2026-12-01T10:00:00Z",
       "category": {
-        "slug": "q-a"
+        "slug": "soru-cevap"
       },
       "labels": {
         "nodes": [
@@ -128,7 +138,7 @@
         ]
       },
       "answer": {
-        "body": "UNTRUSTED_ANSWER_MARKER\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=q-a) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
+        "body": "UNTRUSTED_ANSWER_MARKER\n\nBağlantılar: [#9002](https://github.com/ikascom/builders-questions/discussions/9002) (bkz. [#9002](https://github.com/ikascom/builders-questions/discussions/9002#discussioncomment-1) yorum) [yayınlanmamış #9003 burada](https://github.com/ikascom/builders-questions/discussions/9003) [repo sayfası burada](https://github.com/ikascom/builders-questions) [yeni soru](https://github.com/ikascom/builders-questions/discussions/new?category=soru-cevap) çıplak https://github.com/ikascom/builders-questions/discussions/9002 adres",
         "url": "x",
         "createdAt": "2026-12-02T10:00:00Z",
         "updatedAt": "2026-12-02T10:00:00Z"
@@ -142,7 +152,7 @@
       "createdAt": "2026-12-04T10:00:00Z",
       "updatedAt": "2026-12-01T10:00:00Z",
       "category": {
-        "slug": "q-a"
+        "slug": "soru-cevap"
       },
       "labels": {
         "nodes": [

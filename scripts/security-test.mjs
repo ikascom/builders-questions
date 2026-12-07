@@ -13,7 +13,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -215,7 +215,7 @@ async function browserChecks(out, fixture) {
       check(!/<svg[^>]+onload/i.test(dom), `tarayıcı (${c.name}): enjekte <svg> DOM'da`);
       if (c.askTitle) {
         const ask = (/<a id="empty-ask"[^>]*href="([^"]*)"/.exec(dom) || [])[1] || '';
-        check(ask === `https://github.com/ikascom/builders-questions/discussions/new?category=q-a&amp;title=${encodeURIComponent(c.askTitle)}`, `tarayıcı (${c.name}): boş sonuçtaki soru sorma adresi hatalı: ${ask}`);
+        check(ask === `https://github.com/ikascom/builders-questions/discussions/new?category=soru-cevap&amp;title=${encodeURIComponent(c.askTitle)}`, `tarayıcı (${c.name}): boş sonuçtaki soru sorma adresi hatalı: ${ask}`);
       }
       if (c.expectResults) {
         const list = (/<ol id="result-list"[^>]*>([\s\S]*?)<\/ol>/.exec(dom) || [])[1] || '';
@@ -237,7 +237,7 @@ async function browserChecks(out, fixture) {
 async function main() {
   const out = await mkdtemp(path.join(tmpdir(), 'bq-security-'));
   try {
-    const env = { ...process.env, GITHUB_REPOSITORY: 'ikascom/builders-questions', QA_CATEGORY: 'q-a', SITE_URL: '' };
+    const env = { ...process.env, GITHUB_REPOSITORY: 'ikascom/builders-questions', QA_CATEGORY: 'soru-cevap', SITE_URL: '' };
     const { stdout, stderr } = await run(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--data', FIXTURE, '--out', out], { cwd: ROOT, env });
     process.stdout.write(`  derleme: ${stdout.trim()}\n`);
     if (stderr.trim()) process.stdout.write(`  uyarı: ${stderr.trim()}\n`);
@@ -270,7 +270,7 @@ async function main() {
 
     // Soru sorma bağlantıları: her sayfada başlıkta "Soru sor"; soru sayfasında GitHub'da gör / yaz.
     const REPO_URL = 'https://github.com/ikascom/builders-questions';
-    const ASK = `${REPO_URL}/discussions/new?category=q-a`;
+    const ASK = `${REPO_URL}/discussions/new?category=soru-cevap`;
     for (const f of htmlFiles) {
       const text = await readFile(f, 'utf8');
       if (/http-equiv="refresh"/.test(text)) continue; // yönlendirme sayfaları
@@ -303,17 +303,53 @@ async function main() {
     // Ortam değişkenlerinden gelen repo / kategori adı bağlantılarda öznitelik kaçışlı olmalı.
     const evil = await mkdtemp(path.join(tmpdir(), 'bq-security-env-'));
     try {
-      await run(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--data', FIXTURE, '--out', evil], {
+      // Kategori adı/slug'ı da saldırgan değer olsun diye örnek verinin bir kopyası kullanılır.
+      const evilSlug = 'q-a"><script>alert(1)</script>';
+      const evilData = JSON.parse(await readFile(FIXTURE, 'utf8'));
+      evilData.categories = [{ name: '<img src=x onerror=alert(1)>', slug: evilSlug }];
+      for (const d of evilData.discussions) d.category.slug = evilSlug;
+      const evilFixture = path.join(evil, 'data.json');
+      await writeFile(evilFixture, JSON.stringify(evilData));
+      await run(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--data', evilFixture, '--out', path.join(evil, 'out')], {
         cwd: ROOT,
-        env: { ...env, GITHUB_REPOSITORY: 'o/r"><img src=x onerror=alert(1)>', QA_CATEGORY: 'q-a"><script>alert(1)</script>' },
+        env: { ...env, GITHUB_REPOSITORY: 'o/r"><img src=x onerror=alert(1)>', QA_CATEGORY: evilSlug },
       });
-      for (const f of (await listFiles(evil)).filter((x) => x.endsWith('.html'))) {
+      for (const f of (await listFiles(path.join(evil, 'out'))).filter((x) => x.endsWith('.html'))) {
         auditHtml(f, await readFile(f, 'utf8'), { themeScript: THEME_SCRIPT, themeHash: THEME_SCRIPT_HASH });
       }
-      const evilHome = await readFile(path.join(evil, 'index.html'), 'utf8');
+      const evilHome = await readFile(path.join(evil, 'out', 'index.html'), 'utf8');
+      check(evilHome.includes('&lt;img src=x onerror=alert(1)&gt; kategorisinde sorun'), 'kategori adı kaçışlanmamış');
       check(evilHome.includes('href="https://github.com/o/r&quot;&gt;&lt;img src=x onerror=alert(1)&gt;/discussions/new?category=q-a%22%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E"'), 'soru sorma bağlantısı kaçışlanmamış');
     } finally {
       await rm(evil, { recursive: true, force: true });
+    }
+
+    // Kategori bulunamazsa ya da hiç soru çıkmazsa derleme hata vermeli (boş site yayınlanmaz).
+    for (const [name, category, data] of [
+      ['olmayan kategori', 'q-a', null],
+      ['sorusuz kategori', 'announcements', null],
+      ['kategori listesi olmayan eski veri', 'q-a', 'nocategories'],
+    ]) {
+      const tmp = await mkdtemp(path.join(tmpdir(), 'bq-security-empty-'));
+      try {
+        let file = FIXTURE;
+        if (data === 'nocategories') {
+          const copy = JSON.parse(await readFile(FIXTURE, 'utf8'));
+          delete copy.categories;
+          file = path.join(tmp, 'data.json');
+          await writeFile(file, JSON.stringify(copy));
+        }
+        let failed = false;
+        try {
+          await run(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--data', file, '--out', path.join(tmp, 'out')], { cwd: ROOT, env: { ...env, QA_CATEGORY: category } });
+        } catch (err) {
+          failed = err.code !== 0;
+        }
+        check(failed, `derleme ${name} ile hata vermedi`);
+        check(!existsSync(path.join(tmp, 'out', 'index.html')), `derleme ${name} ile sayfa üretti`);
+      } finally {
+        await rm(tmp, { recursive: true, force: true });
+      }
     }
 
     // Doğrudan sanitize testleri (ayrıştırıcı farklarını yakalamak için)
